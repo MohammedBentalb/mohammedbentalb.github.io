@@ -1,0 +1,58 @@
+"use client";
+
+import NextLink from "next/link";
+import { useLenis } from "lenis/react";
+
+import { useTransitionNavigate } from "@/components/transition/transition-provider";
+
+type TransitionLinkProps = React.ComponentProps<typeof NextLink> & { href: string };
+
+// "/", "/index.html" and "/index" are the same page; so are "/work/medix" and "/work/medix/".
+function samePath(a: string, b: string) {
+  const normalise = (p: string) => p.replace(/\/index(\.html)?$/, "/").replace(/\/+$/, "") || "/";
+  return normalise(a) === normalise(b);
+}
+
+const HEADER_OFFSET = -72;
+
+/*
+  A next/link that plays the curtain only when it leaves the current page.
+  Links to a section of the current page (like "/#cv" on the home page) glide there with Lenis instead.
+  New tabs and modified clicks behave exactly like a normal link.
+*/
+export default function TransitionLink({ href, onClick, ...props }: TransitionLinkProps) {
+  const navigate = useTransitionNavigate();
+  const lenis = useLenis();
+
+  function handleClick(event: React.MouseEvent<HTMLAnchorElement>) {
+    onClick?.(event);
+    if (event.defaultPrevented) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (props.target && props.target !== "_self") return;
+
+    const url = new URL(href, window.location.href);
+    if (url.origin !== window.location.origin) return;
+
+    if (samePath(url.pathname, window.location.pathname)) {
+      // Same page: no curtain. Scroll to the section, or to the top for a bare link to this page.
+      const target = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
+      if (url.hash && !target) return; // unknown anchor: let the browser handle it
+      event.preventDefault();
+      if (target) {
+        if (lenis) lenis.scrollTo(target, { offset: HEADER_OFFSET });
+        else target.scrollIntoView({ behavior: "smooth" });
+        history.replaceState(null, "", url.hash);
+      } else if (lenis) {
+        lenis.scrollTo(0);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
+
+    event.preventDefault();
+    navigate(href);
+  }
+
+  return <NextLink href={href} onClick={handleClick} {...props} />;
+}

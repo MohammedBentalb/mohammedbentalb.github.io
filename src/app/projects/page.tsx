@@ -1,0 +1,111 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+
+import Link from "@/components/transition/transition-link";
+import { ArrowRight } from "@/components/brand-mark";
+import { archive, archiveGroups } from "@/content/archive";
+import { projects } from "@/content/projects";
+import { SITE_URL } from "@/content/site";
+import { ArchiveChapters } from "@/sections/archive/archive-chapters";
+
+const total = archive.length + projects.length;
+
+export const metadata: Metadata = {
+  title: "All projects",
+  description: `Every project worth opening from Mohammed Bentalb's GitHub: ${total} builds across microservice platforms, machine learning, interfaces and C.`,
+  alternates: { canonical: "/projects" },
+  openGraph: { url: "/projects", title: "All projects by Mohammed Bentalb" },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "All projects",
+  url: `${SITE_URL}/projects`,
+  mainEntity: {
+    "@type": "ItemList",
+    itemListElement: [
+      ...projects.map((p) => ({ name: p.title, url: `${SITE_URL}/work/${p.slug}` })),
+      ...archive.map((p) => ({ name: p.name, url: p.repo })),
+    ].map((item, i) => ({ "@type": "ListItem", position: i + 1, ...item })),
+  },
+};
+
+export default function ProjectsPage() {
+  return (
+    <article className="projects-page page-enter pb-24 pt-32 md:pb-36 md:pt-44">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <header className="mx-auto max-w-[1440px] px-5 md:px-10">
+        <Link href="/#work" className="inline-flex items-center gap-2 text-sm text-ink-soft transition-colors hover:text-ink">
+          <ArrowRight className="rotate-180" />
+          Back to selected work
+        </Link>
+        <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] md:items-end [&>*]:min-w-0">
+          <h1 className="font-display text-[13vw] uppercase leading-[0.9] md:text-[min(8vw,8.5rem)]">
+            All <span className="text-accent">{total}</span>
+            <br />
+            projects
+          </h1>
+          <p className="max-w-[42ch] text-lg leading-relaxed md:text-xl">
+            The four case studies, then everything else on my GitHub that I would still open today: gateways, models,
+            interfaces and one shell in C, grouped by the kind of problem they solve.
+          </p>
+        </div>
+      </header>
+
+      <section aria-labelledby="studies-title" className="mx-auto mt-20 max-w-[1440px] px-5 md:mt-28 md:px-10">
+        <h2 id="studies-title" className="border-t border-line pt-5 text-sm text-ink-soft">
+          Case studies, with live demos
+        </h2>
+        <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          {projects.map((p) => (
+            <li key={p.slug} className="min-w-0">
+              <Link
+                href={`/work/${p.slug}`}
+                className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-paper-2 md:aspect-[5/4]"
+              >
+                <Image
+                  src={p.cover.src}
+                  alt={p.cover.alt}
+                  fill
+                  sizes="(min-width: 768px) 25vw, 50vw"
+                  className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]"
+                />
+                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-4 pt-16 text-[#f1ece4]">
+                  <span className="min-w-0">
+                    <span className="block font-display text-lg uppercase leading-tight">{p.title}</span>
+                    <span className="block truncate text-sm text-[#f1ece4]/80">{p.tagline}</span>
+                  </span>
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#f1ece4]/60 transition-colors duration-300 group-hover:border-[#8e2433] group-hover:bg-[#8e2433]">
+                    <ArrowRight />
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="index-title" className="mx-auto mt-20 max-w-[1440px] px-5 md:mt-28 md:px-10">
+        <div className="mb-14 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-baseline sm:justify-between md:mb-20">
+          <h2 id="index-title" className="text-sm text-ink-soft">
+            Everything else
+          </h2>
+          <nav aria-label="Chapters">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              {archiveGroups.map((g) => (
+                <li key={g.id}>
+                  <a href={`#${g.id}`} className="underline decoration-ink/25 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
+                    {g.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+        <ArchiveChapters />
+      </section>
+    </article>
+  );
+}

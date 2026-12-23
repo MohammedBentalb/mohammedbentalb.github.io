@@ -1,0 +1,75 @@
+import Link from "@/components/transition/transition-link";
+
+import { ArrowRight } from "@/components/brand-mark";
+import { HeaderShell } from "@/components/layout/header-shell";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { site } from "@/content/site";
+
+// Sections of the home page, named by what you find there.
+const nav = [
+  { href: "/#about", label: "About me" },
+  { href: "/#work", label: "Featured work" },
+  { href: "/#experience", label: "Experience" },
+  { href: "/#cv", label: "CV" },
+];
+
+/** The one link that leaves the page: marked with an oxblood badge so it reads as a door, not a scroll. */
+function AllProjectsLink({ className, compact = false }: { className?: string; compact?: boolean }) {
+  return (
+    <Link
+      href="/projects"
+      aria-label={compact ? "All projects" : undefined}
+      className={`nav-link nav-door inline-flex items-center gap-2 ${compact ? "nav-door-compact" : ""} ${className ?? ""}`}
+    >
+      {!compact && "All projects"}
+      <span aria-hidden className="flex size-5 items-center justify-center rounded-full bg-accent text-[#f1ece4] transition-transform duration-500 group-hover/door:-rotate-45">
+        <ArrowRight className="size-3" />
+      </span>
+    </Link>
+  );
+}
+
+export function Header() {
+  return (
+    <HeaderShell>
+      <div className="header-inner mx-auto grid h-18 max-w-[1440px] grid-cols-[1fr_auto] items-center px-5 transition-[height,padding] duration-500 md:px-10 lg:grid-cols-[1fr_auto_1fr]">
+        <Link href="/" className="font-display text-base uppercase leading-none sm:text-lg" aria-label={`${site.name}, home`}>
+          Bentalb
+        </Link>
+
+        <nav aria-label="Main" className="hidden lg:block">
+          <ul className="flex items-center gap-7 text-sm">
+            {nav.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="nav-link">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            <li aria-hidden className="h-4 w-px bg-current opacity-25" />
+            <li className="group/door">
+              <AllProjectsLink />
+            </li>
+          </ul>
+        </nav>
+
+        <div className="flex items-center justify-end gap-2 md:gap-4">
+          <span className="group/door hidden text-sm sm:inline-flex lg:hidden">
+            <AllProjectsLink />
+          </span>
+          <span className="group/door inline-flex sm:hidden">
+            <AllProjectsLink compact />
+          </span>
+          <ThemeToggle />
+          <Link
+            href="/#contact"
+            className="header-cta group/cta inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[#f1ece4] px-4 text-sm font-medium text-[#161112] transition-colors duration-300 hover:!bg-[#8e2433] hover:!text-[#f1ece4]"
+          >
+            Get in touch
+            <ArrowRight className="text-accent transition-[color,transform] duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:text-[#f1ece4]" />
+          </Link>
+        </div>
+      </div>
+    </HeaderShell>
+  );
+}
