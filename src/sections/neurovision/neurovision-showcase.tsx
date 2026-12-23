@@ -58,7 +58,7 @@ function ScanReveal() {
       <TryHint done={touched} arrow="down-right" floating>
         drag the scan line
       </TryHint>
-      <GlowFrame done={touched} className="[--glow-radius:0.75rem]">
+      <GlowFrame done={touched} className="[--glow-radius:1.25rem]">
         <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-black">
           <Image
             src="/work/neurovision-scan.jpg"

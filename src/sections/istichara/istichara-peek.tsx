@@ -82,7 +82,7 @@ export function IsticharaPeek() {
           <span className="sm:hidden">tap the highlighted code</span>
           <span className="hidden sm:inline">hover the highlighted code</span>
         </TryHint>
-        <GlowFrame done={explored} className="[--glow-radius:0.75rem]">
+        <GlowFrame done={explored} className="[--glow-radius:1.25rem]">
           <DragScroll className="overflow-hidden rounded-xl bg-[#0c0909]" railClassName="text-[#d2ad62]">
           <pre className="w-max min-w-full p-5 font-mono text-[0.8rem] leading-[1.9] text-white/60 md:text-[0.88rem]">
             <code>

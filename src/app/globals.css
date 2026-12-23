@@ -292,6 +292,8 @@ html[data-curtain="cover"] .curtain {
 /* the crisp 2px ring */
 .glow-frame::before {
   inset: -3px;
+  /* concentric with the shape inside: 3px further out, so 3px more radius */
+  border-radius: calc(var(--glow-radius, 1rem) + 3px);
   padding: 2px;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -300,6 +302,7 @@ html[data-curtain="cover"] .curtain {
 /* the neon bloom behind it: steady, no pulsing */
 .glow-frame::after {
   inset: -9px;
+  border-radius: calc(var(--glow-radius, 1rem) + 9px);
   z-index: -1;
   background: conic-gradient(from 0deg, #c2183f, #ff3d6e, #ffb238, #ff3d6e, #c2183f);
   filter: blur(18px) saturate(1.2);
