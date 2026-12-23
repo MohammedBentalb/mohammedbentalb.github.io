@@ -1,5 +1,5 @@
-// Single source of truth for personal details. Change SITE_URL once you have a domain.
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mohammed-bentalb.vercel.app";
+// Single source of truth for personal details. Change SITE_URL if the site moves to its own domain.
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mohammedbentalb.github.io";
 
 /** Bump when content changes; used as lastModified in the sitemap. */
 export const CONTENT_UPDATED = "2026-12-22";

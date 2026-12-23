@@ -5,9 +5,8 @@ import type { CodeExcerpt as Excerpt } from "@/content/case-studies";
 // Colours come from CSS variables (see .code-excerpt in globals.css), so one highlight works in both themes.
 const theme = createCssVariablesTheme({ name: "site", variablePrefix: "--code-" });
 
-// Highlighted at build time and cached: the page ships plain HTML, no highlighter in the browser.
+// Highlighted at build time: the page ships plain HTML, no highlighter in the browser.
 async function highlight(source: string, lang: Excerpt["lang"]): Promise<string> {
-  "use cache";
   // PHP excerpts start mid-file, so the grammar needs an opening tag; it is removed again below.
   const html = await codeToHtml(lang === "php" ? `<?php\n${source}` : source, { lang, theme });
   return lang === "php" ? html.replace(/<span class="line">.*?<\/span>\n/, "") : html;
