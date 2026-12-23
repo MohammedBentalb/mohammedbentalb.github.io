@@ -3,7 +3,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-import { Preloader } from "@/components/transition/preloader";
 
 /*
   Curtain (wipe) transition between pages: one burgundy panel.
@@ -104,7 +103,6 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
     <TransitionContext.Provider value={{ navigate }}>
       {children}
       <div aria-hidden="true" data-phase={phase} className="curtain" />
-      <Preloader />
     </TransitionContext.Provider>
   );
 }

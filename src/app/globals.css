@@ -161,6 +161,47 @@ html.lenis body {
 .hero-line {
   animation: hero-rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
 }
+/* On load the hero photo fades up and settles into place while the headline rises. */
+@keyframes hero-bg-in {
+  from {
+    opacity: 0;
+    scale: 1.14;
+  }
+}
+.hero-photo {
+  object-position: 50% 45%;
+}
+@media (max-aspect-ratio: 3/2) {
+  .hero-photo {
+    object-position: 50% 40%;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .hero-photo {
+    object-position: 50% 30%;
+  }
+}
+@media (max-aspect-ratio: 3/5) {
+  .hero-photo {
+    object-position: 50% 35%;
+  }
+}
+@keyframes hero-bg-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+.hero-bg[data-ready="false"] {
+  opacity: 0;
+  /* If the load event never arrives (no JavaScript), show the photo anyway after a moment. */
+  animation: hero-bg-failsafe 0.6s ease 2.5s forwards;
+}
+.hero-bg[data-ready="true"] {
+  animation: hero-bg-in 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+html[data-transitioning] .hero-bg {
+  animation-play-state: paused;
+}
 /* Hero headline: Archivo at its normal width and a regular weight, like the reference's wordmark. */
 .hero-headline {
   font-family: var(--font-display), system-ui, sans-serif;
@@ -212,45 +253,12 @@ html[data-transitioning] .page-enter-late {
   animation-play-state: paused;
 }
 
-/* First-visit preloader, shown only when the inline script marks html[data-preload="run"]. */
-.preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  display: none;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1.5rem 1.25rem;
-  background: #8e2433;
-  color: #f1ece4;
-}
-@media (min-width: 768px) {
-  .preloader {
-    padding: 2rem 2.5rem;
-  }
-}
-html[data-preload="run"] .preloader,
-html[data-preload="lift"] .preloader {
-  display: flex;
-}
-html[data-preload="run"] {
-  overflow: hidden;
-}
-.preloader[data-lifting="true"] {
-  transform: translateY(-100%);
-  transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1);
-}
-/* Hold the hero entrance until the preloader starts lifting. */
-html[data-preload="run"] .hero-line {
-  animation-play-state: paused;
-}
 /* Failsafe: if JavaScript never runs, never leave the page covered. */
 @keyframes failsafe-hide {
   to {
     visibility: hidden;
   }
 }
-html[data-preload="run"] .preloader,
 html[data-curtain="cover"] .curtain {
   animation: failsafe-hide 0s linear 6s forwards;
 }
@@ -483,13 +491,28 @@ pre {
 
 
 
-/* All-projects panel on the home page */
+/* "See all projects" line under the work cards: a hairline draws under the label on hover. */
 @layer components {
-  /* home panel: an oxblood glow rises behind the corner on hover */
-  .archive-glow { background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 75%, transparent), transparent); opacity: 0; transform: scale(.7); transition: opacity .8s ease, transform 1.1s cubic-bezier(.22,1,.36,1); }
-  .archive-panel:hover .archive-glow, .archive-panel:focus-visible .archive-glow { opacity: 1; transform: scale(1); }
-  .dark .archive-panel:hover .archive-glow, .dark .archive-panel:focus-visible .archive-glow { opacity: .55; }
-  @media (prefers-reduced-motion: reduce) { .archive-glow { transition: none; } }
+  .archive-more-label::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.2rem;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .archive-more:hover .archive-more-label::after,
+  .archive-more:focus-visible .archive-more-label::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .archive-more-label::after { transition: none; }
+  }
 }
 /* On the projects page, the door link is the current page. */
 body:has(.projects-page) .nav-door::after { transform: scaleX(1); }

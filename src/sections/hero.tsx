@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "@/components/transition/transition-link";
-import { useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { m, useScroll, useTransform } from "motion/react";
 
 import { ArrowRight } from "@/components/brand-mark";
@@ -19,29 +18,46 @@ export function Hero() {
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
   const copyY = useTransform(scrollYProgress, [0, 1], ["0%", "-25%"]);
   const copyOpacity = useTransform(scrollYProgress, [0, 0.55], [1, 0]);
+  // The photo fades up and settles once it has actually loaded, so a slow connection never shows the animation on an empty frame.
+  const [ready, setReady] = useState(false);
+  const onReady = () => setReady(true);
+  // A cached photo can finish loading before React attaches onLoad, so also check on mount.
+  const photoRef = useCallback((img: HTMLImageElement | null) => {
+    if (img?.complete && img.naturalWidth > 0) setReady(true);
+  }, []);
 
   return (
     <section ref={ref} aria-labelledby="hero-title" data-hero="home">
       <div className="relative isolate flex min-h-svh flex-col overflow-hidden rounded-b-[2rem] bg-[#e9e2d6] text-[#161112] dark:bg-[#0e1013] dark:text-[#f1ece4]">
-        <m.div style={{ y: bgY }} className="absolute inset-0 -z-20 scale-[1.06]">
-          <Image
-            src="/hero-bg-light.jpg"
-            alt=""
-            fill
-            priority
-            quality={92}
-            sizes="100vw"
-            className="object-cover object-[50%_45%] transition-opacity duration-700 dark:opacity-0"
-          />
-          <Image
-            src="/hero-bg.jpg"
-            alt=""
-            fill
-            priority
-            quality={92}
-            sizes="100vw"
-            className="object-cover object-[50%_45%] opacity-0 transition-opacity duration-700 dark:opacity-100"
-          />
+        <m.div style={{ y: bgY }} data-ready={ready} className="hero-bg absolute inset-0 -z-20 scale-[1.06]">
+          {/* One framing per screen shape (phone, tablet, laptop, wide), each keeping the whole island in view.
+              Light and dark share every pixel of geometry, so switching themes only changes the light. */}
+          <picture>
+            <source media="(max-aspect-ratio: 3/5)" srcSet="/hero-bg-light-phone.jpg" />
+            <source media="(max-aspect-ratio: 1/1)" srcSet="/hero-bg-light-tablet.jpg" />
+            <source media="(max-aspect-ratio: 3/2)" srcSet="/hero-bg-light-laptop.jpg" />
+            <img
+              src="/hero-bg-light.jpg"
+              alt=""
+              ref={photoRef}
+              fetchPriority="high"
+              onLoad={onReady}
+              className="hero-photo absolute inset-0 size-full object-cover transition-opacity duration-700 dark:opacity-0"
+            />
+          </picture>
+          <picture>
+            <source media="(max-aspect-ratio: 3/5)" srcSet="/hero-bg-phone.jpg" />
+            <source media="(max-aspect-ratio: 1/1)" srcSet="/hero-bg-tablet.jpg" />
+            <source media="(max-aspect-ratio: 3/2)" srcSet="/hero-bg-laptop.jpg" />
+            <img
+              src="/hero-bg.jpg"
+              alt=""
+              ref={photoRef}
+              fetchPriority="high"
+              onLoad={onReady}
+              className="hero-photo absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-700 dark:opacity-100"
+            />
+          </picture>
         </m.div>
         <div
           aria-hidden="true"

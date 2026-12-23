@@ -2,28 +2,28 @@
 
 import Image from "next/image";
 import Link from "@/components/transition/transition-link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { m, useScroll, useTransform, type MotionValue } from "motion/react";
 
 import { ArrowRight } from "@/components/brand-mark";
 import { projects, type Project } from "@/content/projects";
-import { archive } from "@/content/archive";
+import { archive, archiveGroups } from "@/content/archive";
 import { cn } from "@/lib/utils";
 
 // Staggered heights and drift speeds, as in the reference: short, tall, short, tall.
 const layout = [
-  { height: "md:h-[30rem]", offset: "md:mt-16", drift: 40 },
-  { height: "md:h-[36rem]", offset: "md:mt-0", drift: -30 },
-  { height: "md:h-[30rem]", offset: "md:mt-24", drift: 55 },
-  { height: "md:h-[34rem]", offset: "md:mt-4", drift: -20 },
+  { height: "lg:h-[30rem]", offset: "lg:mt-16", drift: 40 },
+  { height: "lg:h-[36rem]", offset: "lg:mt-0", drift: -30 },
+  { height: "lg:h-[30rem]", offset: "lg:mt-24", drift: 55 },
+  { height: "lg:h-[34rem]", offset: "lg:mt-4", drift: -20 },
 ];
 
-function Card({ project, index, progress }: { project: Project; index: number; progress: MotionValue<number> }) {
+function Card({ project, index, progress, drifting }: { project: Project; index: number; progress: MotionValue<number>; drifting: boolean }) {
   const { height, offset, drift } = layout[index % layout.length];
   const y = useTransform(progress, [0, 1], [drift, -drift]);
 
   return (
-    <m.li style={{ y }} className={cn("min-w-0", offset)}>
+    <m.li style={drifting ? { y } : undefined} className={cn("min-w-0", offset)}>
       <Link
         href={`/work/${project.slug}`}
         className={cn("group relative block h-[26rem] overflow-hidden rounded-2xl bg-paper-2", height)}
@@ -32,7 +32,7 @@ function Card({ project, index, progress }: { project: Project; index: number; p
           src={project.cover.src}
           alt={project.cover.alt}
           fill
-          sizes="(min-width: 768px) 25vw, 100vw"
+          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]"
         />
         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-5 pt-24 text-white">
@@ -50,6 +50,15 @@ function Card({ project, index, progress }: { project: Project; index: number; p
 export function WorkCards() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  // The staggered drift only makes sense in the four-column row (from 1024 px); on phones and tablets the cards sit evenly.
+  const [drifting, setDrifting] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setDrifting(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   return (
     <section ref={ref} id="work" aria-labelledby="work-title" className="scroll-mt-16 overflow-hidden py-24 md:py-36">
@@ -68,44 +77,32 @@ export function WorkCards() {
           </p>
         </div>
 
-        <ul className="mt-16 grid gap-4 sm:grid-cols-2 md:mt-20 md:grid-cols-4">
+        <ul className="mt-16 grid gap-4 sm:grid-cols-2 md:mt-20 lg:grid-cols-4">
           {projects.map((p, i) => (
-            <Card key={p.slug} project={p} index={i} progress={scrollYProgress} />
+            <Card key={p.slug} project={p} index={i} progress={scrollYProgress} drifting={drifting} />
           ))}
         </ul>
 
+        {/* A quiet continuation, like "more inside" at the foot of a magazine spread. */}
         <Link
           href="/projects"
-          className="archive-panel group relative isolate mt-16 block overflow-hidden rounded-2xl bg-ink text-paper md:mt-28"
+          className="archive-more group mt-16 grid gap-6 border-t border-line pt-8 md:mt-28 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-12 md:pt-10"
         >
-          <span aria-hidden className="archive-glow pointer-events-none absolute -right-[10%] -top-1/2 -z-10 aspect-square w-[70%] rounded-full" />
-          <span className="grid gap-8 p-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-12 md:p-10">
-            <span className="min-w-0">
-              <span className="block text-sm text-paper/60">
-                The full index
-              </span>
-              <span className="mt-3 block font-display text-[9vw] uppercase leading-[0.95] md:text-[min(4.2vw,4.2rem)]">
-                All {projects.length + archive.length} projects
-              </span>
-              <span
-                aria-hidden
-                className="mt-6 flex flex-wrap gap-2 transition-transform duration-700 ease-out group-hover:translate-x-2"
-              >
-                {archive.slice(0, 8).map((p) => (
-                  <span
-                    key={p.name}
-                    className="rounded-full border border-paper/20 px-3 py-1 text-sm text-paper/75 transition-colors duration-500 group-hover:border-paper/40 group-hover:text-paper"
-                  >
-                    {p.name}
-                  </span>
-                ))}
-                <span className="px-1 py-1 text-sm text-paper/50">
-                  and {archive.length - 8} more
-                </span>
-              </span>
+          <span className="min-w-0">
+            <span className="block text-sm text-ink-soft">
+              {archive.length} more projects beyond these four
             </span>
-            <span className="flex size-16 items-center justify-center justify-self-start rounded-full border border-paper/30 transition-[transform,border-color,background-color] duration-500 group-hover:-rotate-45 group-hover:border-accent group-hover:bg-accent group-hover:text-[#f1ece4] md:size-24 md:justify-self-end">
-              <ArrowRight className="size-6 md:size-8" />
+            <span className="mt-3 block max-w-[30ch] text-[clamp(1.5rem,3.2vw,2.6rem)] leading-[1.15] tracking-[-0.02em]">
+              From a shell written in C to models promoted in MLflow, everything I would still open today.
+            </span>
+            <span className="mt-5 block text-sm text-ink-soft">
+              {archiveGroups.map((g) => g.label).join(", ")}
+            </span>
+          </span>
+          <span className="inline-flex items-center gap-4 justify-self-start whitespace-nowrap md:justify-self-end">
+            <span className="archive-more-label relative text-base font-medium">See all {projects.length + archive.length} projects</span>
+            <span className="flex size-12 items-center justify-center rounded-full border border-line transition-[background-color,border-color,color] duration-500 group-hover:border-[#8e2433] group-hover:bg-[#8e2433] group-hover:text-[#f1ece4]">
+              <ArrowRight className="transition-transform duration-500 group-hover:translate-x-0.5" />
             </span>
           </span>
         </Link>
