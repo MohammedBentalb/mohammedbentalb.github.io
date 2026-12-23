@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, m } from "motion/react";
 
 import { cn } from "@/lib/utils";
@@ -52,6 +52,18 @@ const stages: Stage[] = [
 function ScanReveal() {
   const [scan, setScan] = useState(58);
   const [touched, setTouched] = useState(false);
+  const scanBox = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+  const start = useRef<{ x: number; y: number; sideways: boolean } | null>(null);
+
+  // The scan line follows the pointer. On phones the box only claims sideways drags
+  // (touch-action: pan-y), so a vertical swipe over it still scrolls the page.
+  const moveTo = (clientX: number) => {
+    const r = scanBox.current?.getBoundingClientRect();
+    if (!r) return;
+    setScan(Math.round(Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100))));
+    setTouched(true);
+  };
 
   return (
     <figure className="relative">
@@ -59,9 +71,37 @@ function ScanReveal() {
         drag the scan line
       </TryHint>
       <GlowFrame done={touched} className="[--glow-radius:1.25rem]">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-black">
+        <div
+          ref={scanBox}
+          className="relative aspect-[4/3] cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-xl bg-black has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-saffron"
+          onPointerDown={(e) => {
+            dragging.current = true;
+            start.current = { x: e.clientX, y: e.clientY, sideways: e.pointerType === "mouse" };
+            // a mouse press jumps the line there; a finger only moves it once it slides sideways
+            if (e.pointerType === "mouse") {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              moveTo(e.clientX);
+            }
+          }}
+          onPointerMove={(e) => {
+            const st = start.current;
+            if (!dragging.current || !st) return;
+            // a finger has to go clearly sideways before the line follows it
+            if (!st.sideways) {
+              const dx = Math.abs(e.clientX - st.x);
+              const dy = Math.abs(e.clientY - st.y);
+              if (dy > dx || dx < 8) return;
+              st.sideways = true;
+            }
+            moveTo(e.clientX);
+          }}
+          onPointerUp={() => (dragging.current = false)}
+          onPointerCancel={() => (dragging.current = false)}
+          onLostPointerCapture={() => (dragging.current = false)}
+        >
           <Image
             src="/work/neurovision-scan.jpg"
+            draggable={false}
             alt="An axial brain MRI slice with a bright rounded mass in the left hemisphere."
             fill
             sizes="(min-width: 1024px) 50vw, 100vw"
@@ -75,6 +115,7 @@ function ScanReveal() {
           >
             <Image
               src="/work/neurovision-scan.jpg"
+              draggable={false}
               alt=""
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
@@ -101,7 +142,7 @@ function ScanReveal() {
               setTouched(true);
             }}
             aria-label="Move the scan line to compare the photo with the detection view"
-            className="absolute inset-0 size-full cursor-ew-resize opacity-0"
+            className="peer sr-only"
           />
         </div>
       </GlowFrame>

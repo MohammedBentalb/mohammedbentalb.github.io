@@ -132,7 +132,7 @@ export function DragScroll({
     <div className={cn("relative", className)}>
       <div
         ref={box}
-        data-lenis-prevent-wheel
+        data-lenis-prevent-horizontal
         className={cn(
           "no-scrollbar overflow-x-auto overscroll-x-contain",
           thumb && "cursor-grab",
