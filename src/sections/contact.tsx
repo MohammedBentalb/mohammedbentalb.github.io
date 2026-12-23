@@ -19,7 +19,7 @@ export function Contact() {
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="p-2 md:p-3">
-      <div className="relative overflow-hidden rounded-2xl bg-[#8e2433] px-5 py-20 text-[#f1ece4] md:px-10 md:py-28">
+      <div data-anchor className="relative overflow-hidden rounded-2xl bg-[#8e2433] px-5 py-20 text-[#f1ece4] md:px-10 md:py-28">
         <div className="relative mx-auto max-w-[1440px]">
           <h2 id="contact-title" className="font-display text-[10.5vw] uppercase leading-[0.9] md:text-[min(7.4vw,7.4rem)]">
             Let&apos;s build

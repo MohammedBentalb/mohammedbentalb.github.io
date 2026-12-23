@@ -113,7 +113,7 @@ export function MedixArchitecture() {
         >
           <svg
             viewBox="0 0 860 470"
-            className="h-auto w-full min-w-[680px] md:min-w-0"
+            className="h-auto w-full min-w-[600px] md:min-w-0"
             role="img"
             aria-labelledby="medix-diagram-title"
           >

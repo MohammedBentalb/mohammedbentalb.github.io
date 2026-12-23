@@ -4,6 +4,7 @@ import NextLink from "next/link";
 import { useLenis } from "lenis/react";
 
 import { useTransitionNavigate } from "@/components/transition/transition-provider";
+import { sectionScrollY } from "@/lib/section-scroll";
 
 type TransitionLinkProps = React.ComponentProps<typeof NextLink> & { href: string };
 
@@ -12,8 +13,6 @@ function samePath(a: string, b: string) {
   const normalise = (p: string) => p.replace(/\/index(\.html)?$/, "/").replace(/\/+$/, "") || "/";
   return normalise(a) === normalise(b);
 }
-
-const HEADER_OFFSET = -72;
 
 /*
   A next/link that plays the curtain only when it leaves the current page.
@@ -39,8 +38,9 @@ export default function TransitionLink({ href, onClick, ...props }: TransitionLi
       if (url.hash && !target) return; // unknown anchor: let the browser handle it
       event.preventDefault();
       if (target) {
-        if (lenis) lenis.scrollTo(target, { offset: HEADER_OFFSET });
-        else target.scrollIntoView({ behavior: "smooth" });
+        const y = sectionScrollY(target);
+        if (lenis) lenis.scrollTo(y);
+        else window.scrollTo({ top: y, behavior: "smooth" });
         history.replaceState(null, "", url.hash);
       } else if (lenis) {
         lenis.scrollTo(0);

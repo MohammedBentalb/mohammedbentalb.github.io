@@ -16,9 +16,11 @@ type ProjectSectionProps = {
   showCaseLink?: boolean;
   /** False on a case-study page, where the hero already shows the title and summary. */
   showIntro?: boolean;
+  /** Position in the home page's run of case studies, shown in the kicker. */
+  order?: { index: number; total: number };
 };
 
-export function ProjectSection({ project, children, decisions = 0, tone = "default", showCaseLink = true, showIntro = true }: ProjectSectionProps) {
+export function ProjectSection({ project, children, decisions = 0, tone = "default", showCaseLink = true, showIntro = true, order }: ProjectSectionProps) {
   const headingId = `${project.slug}-title`;
   return (
     <section
@@ -31,6 +33,11 @@ export function ProjectSection({ project, children, decisions = 0, tone = "defau
         {showIntro && (
           <>
         <p className="text-sm text-ink-soft">
+          {order && (
+            <span className="mr-3 text-accent">
+              Case study {order.index} of {order.total}
+            </span>
+          )}
           {project.kind}, {project.year}
         </p>
         <header className="mt-6 grid gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] md:items-end [&>*]:min-w-0">

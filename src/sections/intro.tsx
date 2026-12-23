@@ -177,6 +177,7 @@ export function Intro() {
     <section
       ref={ref}
       id="about"
+      data-anchor-top
       aria-labelledby="intro-title"
       className={reduce ? "" : "h-[260svh]"}
     >

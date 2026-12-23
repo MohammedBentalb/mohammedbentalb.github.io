@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
+import { sectionScrollY } from "@/lib/section-scroll";
+
 
 /*
   Curtain (wipe) transition between pages: one burgundy panel.
@@ -45,6 +47,11 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
   const pending = useRef<string | null>(null);
 
   const reveal = useCallback(async () => {
+    // Arriving on a section link from another page: land on its content, not its padded top edge.
+    if (window.location.hash) {
+      const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+      if (target) window.scrollTo({ top: sectionScrollY(target), behavior: "instant" });
+    }
     setPhase("reveal");
     await wait(REVEAL_MS + 60);
     setPhase("idle");
