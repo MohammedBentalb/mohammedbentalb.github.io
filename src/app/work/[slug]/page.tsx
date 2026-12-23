@@ -8,7 +8,7 @@ import { getCaseStudy } from "@/content/case-studies";
 import { CaseHero } from "@/sections/case-study/case-hero";
 import { CaseStudy } from "@/sections/case-study/case-study";
 import { ProjectSection } from "@/sections/project-section";
-import { ProjectShowcase, darkProjects } from "@/sections/project-showcase";
+import { ProjectShowcase } from "@/sections/project-showcase";
 import { CodeExcerpt } from "@/sections/case-study/code-excerpt";
 
 type Params = { slug: string };
@@ -63,7 +63,7 @@ export default async function ProjectPage({
         }}
       />
 
-      <CaseHero project={project} dark={!study && darkProjects.has(project.slug)} />
+      <CaseHero project={project} />
 
       {study ? (
         <CaseStudy project={project} study={study} />
@@ -71,8 +71,8 @@ export default async function ProjectPage({
         <>
       <div className="page-enter">
       {/* What it is for comes first, then the demo that shows it running. */}
-      {/* Matches the demo's tone below (NeuroVision is always dark), so the page reads as one block. */}
-      <div className={darkProjects.has(project.slug) ? "dark bg-[#0a0708] text-ink" : undefined}>
+      {/* The project pages follow the visitor's theme, light or dark. */}
+      <div>
       <section
         aria-labelledby="problem-title"
         className="mx-auto grid max-w-[1440px] gap-10 px-5 pb-4 pt-16 md:grid-cols-2 md:gap-16 md:px-10 md:pt-24"
@@ -124,7 +124,7 @@ export default async function ProjectPage({
           showCaseLink={false}
           showIntro={false}
           decisions={project.decisions.length}
-          tone={darkProjects.has(project.slug) ? "dark" : "default"}
+          tone="default"
         >
           <ProjectShowcase slug={project.slug} />
         </ProjectSection>

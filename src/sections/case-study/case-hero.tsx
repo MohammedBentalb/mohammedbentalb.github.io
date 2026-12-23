@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { m, useScroll, useTransform } from "motion/react";
 
 import Link from "@/components/transition/transition-link";
 import { ArrowRight } from "@/components/brand-mark";
 import type { Project } from "@/content/projects";
+import { cameFrom } from "@/components/providers/route-memory";
 
 /*
   The opening of a case-study page: one photo edge to edge, the project name set very
@@ -21,6 +22,14 @@ function titleSize(title: string) {
 /** `dark` paints behind the rounded corners when the section below is dark too. */
 export function CaseHero({ project, dark = false }: { project: Project; dark?: boolean }) {
   const ref = useRef<HTMLElement>(null);
+  // Back leads where the visitor came from: the home page's selected work, or (by default) all projects.
+  const [back, setBack] = useState({ href: "/projects", label: "All projects" });
+  useEffect(() => {
+    const from = cameFrom();
+    const fromHome = from === "/" || from === "" || from?.endsWith("/index.html");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from sessionStorage after hydration
+    if (fromHome) setBack({ href: "/#work", label: "Selected work" });
+  }, []);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "16%"]);
   const copyY = useTransform(scrollYProgress, [0, 1], ["0%", "-20%"]);
@@ -49,8 +58,8 @@ export function CaseHero({ project, dark = false }: { project: Project; dark?: b
 
         <m.div style={{ y: copyY, opacity: copyOpacity }} className="mt-auto px-5 pb-8 md:px-10 md:pb-12">
           <p className="hero-line text-sm text-white/70">
-            <Link href="/#work" className="underline decoration-white/30 underline-offset-4 hover:text-white hover:decoration-white">
-              All work
+            <Link href={back.href} className="underline decoration-white/30 underline-offset-4 hover:text-white hover:decoration-white">
+              {back.label}
             </Link>
             <span aria-hidden="true"> / </span>
             {project.kind}, {project.year}
