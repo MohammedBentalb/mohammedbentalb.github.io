@@ -8,6 +8,13 @@ export type Decision = {
   body: string;
 };
 
+/** A short piece of real code from the repository, with a line on why it matters. */
+export type Snippet = {
+  title: string;
+  body: string;
+  code: { file: string; href: string; lang: "php" | "python" | "ts"; source: string };
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -23,6 +30,8 @@ export type Project = {
   decisions: Decision[];
   stack: string[];
   repos: RepoLink[];
+  /** Pieces of the code worth reading, shown on the project page. */
+  snippets?: Snippet[];
   cover: { src: string; alt: string };
   /** Wide photo that opens the case-study page; `position` keeps its subject in frame. */
   hero: { src: string; alt: string; position: string };
@@ -124,12 +133,12 @@ export const projects: Project[] = [
     summary:
       "A model that scores students' mental-health risk as low, medium or high from lifestyle and study data, trained and evaluated by an Airflow pipeline.",
     problem:
-      "The dataset was small, unbalanced and had impossible rows, like more hours on social media than total screen time. The work was mostly making the data honest before any model could be.",
+      "Real survey data is rarely clean. A few classes dominate, some rows are extreme, and some contradict themselves, with values recorded in the wrong columns. A model trained on that learns the noise, so most of the work went into cleaning and balancing the data in a way that runs the same every time.",
     built: [
-      "Custom scikit-learn transformers: IQR and z-score outlier removers, and a fixer that swaps social-media and screen-time values when they are inverted.",
-      "SMOTE inside the pipeline, so oversampling happens only on training folds.",
-      "A grid search over logistic regression, random forest and decision tree with stratified 5-fold cross-validation, refit on macro F1.",
-      "An Airflow DAG (load, preprocess, train, tune, evaluate), a Streamlit form that scores a student, all in Docker Compose.",
+      "Reusable scikit-learn steps that clean the data inside the pipeline: two outlier filters, one on the interquartile range and one on z-scores, and a consistency check that repairs rows where related values were swapped.",
+      "Class balancing with SMOTE on the training folds only, so the data used for scoring never contains synthetic rows.",
+      "A fair model comparison: logistic regression, random forest and decision tree, tuned with a grid search and stratified 5-fold cross-validation, and chosen on macro F1 so every class counts the same.",
+      "An Airflow pipeline that loads, cleans, trains, tunes and evaluates in one run, and a Streamlit form that scores a new student, all packaged with Docker Compose.",
     ],
     decisions: [
       {
@@ -139,6 +148,69 @@ export const projects: Project[] = [
     ],
     stack: ["scikit-learn", "imbalanced-learn", "pandas", "Airflow", "Streamlit", "Docker", "uv"],
     repos: [{ label: "Repository", href: `${GH}/Lantern` }],
+    snippets: [
+      {
+        title: "Cleaning as a pipeline step",
+        body: "The outlier filter learns its limits on the training data only, then applies the same limits everywhere else. Written as a scikit-learn estimator, it slots into any pipeline and can never peek at the test set.",
+        code: {
+          file: "src/brief_croise_1/transformers.py",
+          href: `${GH}/Lantern/blob/main/src/brief_croise_1/transformers.py`,
+          lang: "python",
+          source: `class IQROutliersRemover(BaseEstimator):
+    def fit(self, x, y):
+        cols = list(x.select_dtypes(include='number').columns)
+        Q1, Q3 = x[cols].quantile(0.25), x[cols].quantile(0.75)
+        IQR = Q3 - Q1
+        self.cols = cols
+        self._min_edge = Q1 - 1.5 * IQR
+        self._max_edge = Q3 + 1.5 * IQR
+        return self
+
+    def transform(self, x, y):
+        outliers = (x[self.cols] > self._max_edge) | (x[self.cols] < self._min_edge)
+        retain = ~outliers.any(axis=1)
+        return x[retain], y[retain]`,
+        },
+      },
+      {
+        title: "Repairing rows that contradict themselves",
+        body: "A part can never be bigger than its whole. When a row says otherwise, the two values were entered in each other's columns, so they are swapped back instead of the row being thrown away.",
+        code: {
+          file: "src/brief_croise_1/transformers.py",
+          href: `${GH}/Lantern/blob/main/src/brief_croise_1/transformers.py`,
+          lang: "python",
+          source: `class SocialMediaScreenFixer(BaseEstimator, TransformerMixin):
+    def transform(self, x):
+        x = x.copy()
+        flipped = x['Social_Media_Hours'] > x['Screen_Time_Hours']
+        x.loc[flipped, ['Social_Media_Hours', 'Screen_Time_Hours']] = (
+            x.loc[flipped, ['Screen_Time_Hours', 'Social_Media_Hours']].values
+        )
+        return x`,
+        },
+      },
+      {
+        title: "Balancing only where it is safe",
+        body: "SMOTE sits inside the pipeline, so the grid search re-runs it on each training fold and the validation fold stays real. The winner is picked on macro F1, where the rare high-risk class weighs as much as the common one.",
+        code: {
+          file: "src/brief_croise_1/train.py",
+          href: `${GH}/Lantern/blob/main/src/brief_croise_1/train.py`,
+          lang: "python",
+          source: `def build_pipeline(model, random_state=RANDOM_STATE):
+    return Pipeline([
+        ('preprocessing', get_preprocessing_pipeline()),
+        ('smote', SMOTE(random_state=random_state, k_neighbors=4)),
+        ('model', model),
+    ])
+
+search = GridSearchCV(
+    pipeline, param_grid=grid, scoring=scoring, refit='f1',
+    cv=StratifiedKFold(cv, shuffle=True, random_state=random_state),
+    n_jobs=-1,
+)`,
+        },
+      },
+    ],
     hero: { src: "/work/lantern-hero.jpg", alt: "In a dark park at night, someone sets a lantern down beside a young person sitting alone on a bench, its light reaching them.", position: "46% 50%" },
     cover: { src: "/work/lantern.jpg", alt: "In a misty park at night, someone kneels and reaches out to a young person on a bench, a lantern glowing on the path beside them." },
   },

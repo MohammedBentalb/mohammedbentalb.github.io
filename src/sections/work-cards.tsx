@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { m, useScroll, useTransform, type MotionValue } from "motion/react";
 
 import { ArrowRight } from "@/components/brand-mark";
+import { GlowFrame, TryHint } from "@/components/interactive-hint";
 import { projects, type Project } from "@/content/projects";
 import { archive, archiveGroups } from "@/content/archive";
 import { cn } from "@/lib/utils";
@@ -99,12 +100,19 @@ export function WorkCards() {
               {archiveGroups.map((g) => g.label).join(", ")}
             </span>
           </span>
-          <span className="inline-flex items-center gap-4 justify-self-start whitespace-nowrap md:justify-self-end">
-            <span className="archive-more-label relative text-base font-medium">See all {projects.length + archive.length} projects</span>
-            <span className="flex size-12 items-center justify-center rounded-full border border-line transition-[background-color,border-color,color] duration-500 group-hover:border-[#8e2433] group-hover:bg-[#8e2433] group-hover:text-[#f1ece4]">
-              <ArrowRight className="transition-transform duration-500 group-hover:translate-x-0.5" />
-            </span>
-          </span>
+          <div className="flex flex-col items-start justify-self-start md:items-end md:justify-self-end">
+            <TryHint arrow="down-right" className="mb-2 md:mr-6">
+              the rest of my work is in here
+            </TryHint>
+            <div className="inline-flex items-center gap-4 whitespace-nowrap">
+              <span className="archive-more-label relative text-base font-medium">See all {projects.length + archive.length} projects</span>
+              <GlowFrame className="[--glow-radius:9999px]">
+                <span className="flex size-12 items-center justify-center rounded-full bg-paper transition-[background-color,color] duration-500 group-hover:bg-[#8e2433] group-hover:text-[#f1ece4]">
+                  <ArrowRight className="transition-transform duration-500 group-hover:translate-x-0.5" />
+                </span>
+              </GlowFrame>
+            </div>
+          </div>
         </Link>
       </div>
     </section>

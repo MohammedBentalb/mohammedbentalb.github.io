@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { DragScroll } from "@/components/drag-scroll";
 import { AnimatePresence, m } from "motion/react";
 
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { GlowFrame, TryHint } from "@/components/interactive-hint";
 import { cn } from "@/lib/utils";
 import {
   BUS_X,
+  BUS_BOTTOM,
   edges,
   nodes,
   pointOf,
@@ -107,10 +109,7 @@ export function MedixArchitecture() {
       {/* A faint dot grid gives the diagram a drafting-table surface. */}
       <figure className="relative rounded-2xl border border-line bg-paper-2 bg-[radial-gradient(var(--line)_1px,transparent_1px)] bg-[size:22px_22px] p-2 md:p-4">
         {/* On phones the diagram keeps a readable size and scrolls sideways (no visible bar); from md up it simply fits. */}
-        <div
-          className="no-scrollbar overflow-x-auto overscroll-x-contain md:overflow-visible"
-          data-lenis-prevent-wheel
-        >
+        <DragScroll innerClassName="pb-3 md:overflow-visible md:pb-0" railClassName="text-accent inset-x-6 bottom-0">
           <svg
             viewBox="0 0 860 470"
             className="h-auto w-full min-w-[600px] md:min-w-0"
@@ -146,7 +145,7 @@ export function MedixArchitecture() {
               x1={BUS_X}
               y1={30}
               x2={BUS_X}
-              y2={410}
+              y2={BUS_BOTTOM}
               className="stroke-accent"
               strokeWidth={5}
               strokeLinecap="round"
@@ -289,9 +288,9 @@ export function MedixArchitecture() {
               />
             )}
           </svg>
-        </div>
+        </DragScroll>
         <figcaption className="px-2 pt-2 text-xs text-ink-soft">
-          <span className="md:hidden">Swipe to see the whole system. </span>A
+          <span className="md:hidden">Drag or swipe to see the whole system. </span>A
           simplified replay. Event names, timings and the error shape come from
           the Medix source.
         </figcaption>
@@ -323,9 +322,9 @@ export function MedixArchitecture() {
         {/* The log keeps its dark terminal look; in dark mode a hairline edge and lifted tone keep it visible. */}
         <div className="flex min-h-64 flex-1 flex-col overflow-hidden rounded-xl bg-[#0c0909] ring-1 ring-black/5 dark:bg-[#1a1214] dark:ring-white/10">
           <p className="flex items-center gap-1.5 border-b border-white/[0.08] px-4 py-2.5 font-mono text-[11px] text-white/45">
-            <span className="size-2 rounded-full bg-white/15" />
-            <span className="size-2 rounded-full bg-white/15" />
-            <span className="size-2 rounded-full bg-white/15" />
+            <span className="size-2 rounded-full bg-[#e0605a]/80" />
+            <span className="size-2 rounded-full bg-[#d9a64a]/80" />
+            <span className="size-2 rounded-full bg-[#5fae6e]/80" />
             <span className="ml-2">event log</span>
           </p>
           <ol

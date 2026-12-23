@@ -84,7 +84,7 @@ export function Hero() {
               <div className="mt-5 flex flex-wrap items-center gap-4">
                 <Link
                   href="#work"
-                  className="group inline-flex h-12 items-center gap-4 rounded-full bg-[#161112] pl-6 pr-1.5 font-medium text-[#f1ece4] transition-colors hover:bg-[#8e2433] dark:bg-[#f1ece4] dark:text-[#161112] dark:hover:bg-white"
+                  className="group inline-flex h-12 items-center gap-4 rounded-full bg-[#161112] pl-6 pr-1.5 font-medium text-[#f1ece4] transition-colors hover:bg-[#8e2433] dark:bg-[#e4dbd0] dark:text-[#161112] dark:hover:bg-[#f1ece4]"
                 >
                   See the work
                   <span className="flex size-9 items-center justify-center rounded-full bg-[#f1ece4] text-[#161112] transition-transform dark:bg-[#161112] dark:text-[#f1ece4] duration-300 group-hover:translate-x-0.5">

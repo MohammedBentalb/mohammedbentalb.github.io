@@ -1,6 +1,5 @@
 import { ArrowRight } from "@/components/brand-mark";
-import { Button } from "@/components/ui/button";
-import { site } from "@/content/site";
+import { CvActions } from "@/sections/cv-actions";
 
 // What the one-page CV covers, so a recruiter knows what they're downloading.
 const contents = [
@@ -27,20 +26,7 @@ export function CvDownload() {
           <p className="mt-6 max-w-[40ch] text-lg leading-relaxed">
             Everything on this site on a single page, ready to forward to your team.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3 md:mt-auto md:pt-10">
-            <Button asChild size="lg" variant="accent">
-              <a href={site.cvPath} download="Mohammed-Bentalb-CV.pdf">
-                Download CV
-                <ArrowRight className="rotate-90" />
-              </a>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <a href={site.cvPath} target="_blank" rel="noreferrer">
-                Open in a new tab
-              </a>
-            </Button>
-          </div>
-          <p className="mt-4 text-sm text-ink-soft">PDF, one page, in French, 253 KB</p>
+          <CvActions />
         </div>
 
         <dl className="border-t border-ink/80">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DragScroll } from "@/components/drag-scroll";
 import { AnimatePresence, m } from "motion/react";
 
 import { cn } from "@/lib/utils";
@@ -82,7 +83,8 @@ export function IsticharaPeek() {
           <span className="hidden sm:inline">hover the highlighted code</span>
         </TryHint>
         <GlowFrame done={explored} className="[--glow-radius:0.75rem]">
-          <pre className="overflow-x-auto rounded-xl bg-[#0c0909] p-5 font-mono text-[0.8rem] leading-[1.9] text-white/60 md:text-[0.88rem]">
+          <DragScroll className="overflow-hidden rounded-xl bg-[#0c0909]" railClassName="text-[#d2ad62]">
+          <pre className="w-max min-w-full p-5 font-mono text-[0.8rem] leading-[1.9] text-white/60 md:text-[0.88rem]">
             <code>
               {code.map((line, i) => (
                 <span key={i} className="block min-h-[1lh]">
@@ -112,6 +114,7 @@ export function IsticharaPeek() {
               ))}
             </code>
           </pre>
+          </DragScroll>
         </GlowFrame>
       </div>
       <div aria-live="polite" className="lg:pt-6">

@@ -1,5 +1,6 @@
 import { codeToHtml, createCssVariablesTheme } from "shiki";
 
+import { DragScroll } from "@/components/drag-scroll";
 import type { CodeExcerpt as Excerpt } from "@/content/case-studies";
 
 // Colours come from CSS variables (see .code-excerpt in globals.css), so one highlight works in both themes.
@@ -23,7 +24,9 @@ export async function CodeExcerpt({ excerpt, className }: { excerpt: Excerpt; cl
           View on GitHub
         </a>
       </figcaption>
-      <div className="p-4 text-[13px] leading-relaxed" dangerouslySetInnerHTML={{ __html: html }} />
+      <DragScroll innerClassName="code-body p-4 text-[13px] leading-relaxed" railClassName="text-[#d2ad62]">
+        <div dangerouslySetInnerHTML={{ __html: html }} />
+      </DragScroll>
     </figure>
   );
 }

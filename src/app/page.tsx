@@ -4,6 +4,7 @@ import { WorkCards } from "@/sections/work-cards";
 import { CaseStudiesThread, CaseStudiesRail } from "@/sections/case-studies-thread";
 import { ProjectSection } from "@/sections/project-section";
 import { ProjectShowcase, darkProjects } from "@/sections/project-showcase";
+import { Stack } from "@/sections/stack";
 import { Experience } from "@/sections/experience";
 import { CvDownload } from "@/sections/cv-download";
 import { Contact } from "@/sections/contact";
@@ -28,6 +29,7 @@ export default function HomePage() {
         </ProjectSection>
       ))}
       <CaseStudiesRail />
+      <Stack />
       <Experience />
       <CvDownload />
       <Contact />

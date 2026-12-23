@@ -17,6 +17,7 @@ export function personJsonLd() {
     knowsAbout: ["Laravel", "Symfony", "React", "TypeScript", "Microservices", "RabbitMQ", "Computer vision", "YOLOv8", "MLOps", "Airflow", "MLflow"],
     knowsLanguage: ["ar", "en", "fr"],
     sameAs: [site.socials.github, site.socials.linkedin],
+    telephone: site.phone.tel,
   };
 }
 

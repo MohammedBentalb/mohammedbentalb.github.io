@@ -19,7 +19,7 @@ export function Contact() {
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="p-2 md:p-3">
-      <div data-anchor className="relative overflow-hidden rounded-2xl bg-[#8e2433] px-5 py-20 text-[#f1ece4] md:px-10 md:py-28">
+      <div data-anchor className="relative overflow-hidden rounded-2xl bg-[#8e2433] px-5 dark:bg-[linear-gradient(135deg,#5c1b26,#3e1219)] py-20 text-[#f1ece4] md:px-10 md:py-28">
         <div className="relative mx-auto max-w-[1440px]">
           <h2 id="contact-title" className="font-display text-[10.5vw] uppercase leading-[0.9] md:text-[min(7.4vw,7.4rem)]">
             Let&apos;s build
@@ -33,7 +33,14 @@ export function Contact() {
               <p className="max-w-[44ch] text-lg leading-relaxed">
                 A product to build, a team to join or a question about my work: write to me. I answer every message, usually within a day.
               </p>
-              <p className="mt-3 font-medium">{site.email}</p>
+              <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 font-medium">
+                <a href={`mailto:${site.email}`} className="underline-offset-4 hover:underline">
+                  {site.email}
+                </a>
+                <a href={`tel:${site.phone.tel}`} className="tabular-nums underline-offset-4 hover:underline">
+                  {site.phone.display}
+                </a>
+              </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Button asChild size="lg" className="bg-[#161112] text-[#f1ece4] hover:bg-[#f1ece4] hover:text-[#161112]">
@@ -44,6 +51,11 @@ export function Contact() {
               </Button>
               <Button size="lg" variant="cream" onClick={copyEmail}>
                 Copy address
+              </Button>
+              <Button asChild size="lg" variant="cream">
+                <a href={site.phone.whatsapp} target="_blank" rel="noreferrer">
+                  WhatsApp
+                </a>
               </Button>
               <Button asChild size="lg" variant="cream">
                 <a href={site.socials.linkedin} target="_blank" rel="noreferrer">

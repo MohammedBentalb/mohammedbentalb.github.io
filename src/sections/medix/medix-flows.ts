@@ -2,8 +2,10 @@
 // Every step below mirrors a real code path in the Medix repositories.
 
 export type ServiceId = "client" | "gateway" | "redis" | "discovery" | "users" | "scheduling" | "records";
-export type BusTap = "bus:discovery" | "bus:users" | "bus:scheduling" | "bus:records";
-export type PointId = ServiceId | BusTap;
+export type BusTap = "bus:discovery" | "bus:users" | "bus:scheduling" | "bus:records" | "bus:gateway";
+/** The gateway reaches the bus along the bottom, under the services: this is its corner. */
+export type Waypoint = "gw:low";
+export type PointId = ServiceId | BusTap | Waypoint;
 
 export type Point = { x: number; y: number };
 
@@ -15,6 +17,7 @@ export type ServiceNode = {
 };
 
 export const BUS_X = 780;
+export const BUS_BOTTOM = 440;
 
 export const nodes: ServiceNode[] = [
   { id: "client", label: "Client", tech: "React 19", at: { x: 80, y: 260 } },
@@ -33,10 +36,17 @@ const busTaps: Record<BusTap, Point> = {
   "bus:users": { x: BUS_X, y: 140 },
   "bus:scheduling": { x: BUS_X, y: 260 },
   "bus:records": { x: BUS_X, y: 380 },
+  "bus:gateway": { x: BUS_X, y: BUS_BOTTOM },
+};
+
+const waypoints: Record<Waypoint, Point> = {
+  "gw:low": { x: 270, y: BUS_BOTTOM },
 };
 
 export function pointOf(id: PointId): Point {
-  return id.startsWith("bus:") ? busTaps[id as BusTap] : nodeById[id as ServiceId].at;
+  if (id.startsWith("bus:")) return busTaps[id as BusTap];
+  if (id.startsWith("gw:")) return waypoints[id as Waypoint];
+  return nodeById[id as ServiceId].at;
 }
 
 export const edges: Array<[PointId, PointId]> = [
@@ -50,6 +60,8 @@ export const edges: Array<[PointId, PointId]> = [
   ["users", "bus:users"],
   ["scheduling", "bus:scheduling"],
   ["records", "bus:records"],
+  ["gateway", "gw:low"],
+  ["gw:low", "bus:gateway"],
 ];
 
 export type Tone = "info" | "ok" | "error";
@@ -115,8 +127,12 @@ export const scenarios: Record<ScenarioId, Scenario> = {
       { pulse: "discovery", log: "no heartbeat from records for 90 s" },
       { pulse: "discovery", outbox: { on: "discovery", state: "pending" }, log: "marked unhealthy, event saved to the outbox" },
       { path: ["discovery", "bus:discovery"], outbox: { on: "discovery", state: "published" }, log: "publishes discovery.service.unhealthy" },
+      { path: ["bus:discovery", "bus:gateway", "gw:low", "gateway"], log: "the gateway consumes it" },
+      { path: ["gateway", "redis"], pulse: "redis", log: "route cache invalidated" },
+      { path: ["redis", "gateway", "discovery"], log: "gateway asks discovery for a fresh route list" },
+      { path: ["discovery", "gateway", "redis"], log: "new list cached, without the records routes" },
       { path: ["client", "gateway"], log: "GET /api/v1/records/visits" },
-      { path: ["gateway", "discovery", "gateway"], log: "discovery lists healthy services only: records is gone" },
+      { path: ["gateway", "redis", "gateway"], log: "no route matches in the cached table" },
       { path: ["gateway", "client"], tone: "error", log: '404 { code: "NOT_FOUND", request_id }' },
     ],
   },
@@ -126,7 +142,15 @@ export const scenarios: Record<ScenarioId, Scenario> = {
     steps: [
       { down: { on: "records", value: false }, log: "records started" },
       { path: ["records", "discovery"], log: "heartbeat carrying its route table" },
-      { pulse: "discovery", tone: "ok", log: "records healthy again, its routes are back" },
+      { pulse: "discovery", outbox: { on: "discovery", state: "pending" }, log: "marked healthy again, routes saved, events written to the outbox" },
+      { path: ["discovery", "bus:discovery"], outbox: { on: "discovery", state: "published" }, log: "publishes discovery.cache.invalidate" },
+      { path: ["bus:discovery", "bus:gateway", "gw:low", "gateway"], log: "the gateway consumes it" },
+      { path: ["gateway", "redis"], pulse: "redis", log: "route cache invalidated" },
+      { path: ["redis", "gateway", "discovery"], log: "gateway asks discovery for a fresh route list" },
+      { path: ["discovery", "gateway", "redis"], log: "new list cached, with the records routes back" },
+      { path: ["client", "gateway"], log: "GET /api/v1/records/visits" },
+      { path: ["gateway", "redis", "gateway"], log: "route matched from the cached table: records" },
+      { path: ["gateway", "records", "gateway", "client"], tone: "ok", log: "200 OK" },
     ],
   },
 };

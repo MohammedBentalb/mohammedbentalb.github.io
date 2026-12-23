@@ -9,6 +9,7 @@ import { CaseHero } from "@/sections/case-study/case-hero";
 import { CaseStudy } from "@/sections/case-study/case-study";
 import { ProjectSection } from "@/sections/project-section";
 import { ProjectShowcase, darkProjects } from "@/sections/project-showcase";
+import { CodeExcerpt } from "@/sections/case-study/code-excerpt";
 
 type Params = { slug: string };
 
@@ -69,20 +70,12 @@ export default async function ProjectPage({
       ) : (
         <>
       <div className="page-enter">
-        <ProjectSection
-          project={project}
-          showCaseLink={false}
-          showIntro={false}
-          decisions={project.decisions.length}
-          tone={darkProjects.has(project.slug) ? "dark" : "default"}
-        >
-          <ProjectShowcase slug={project.slug} />
-        </ProjectSection>
-      </div>
-
+      {/* What it is for comes first, then the demo that shows it running. */}
+      {/* Matches the demo's tone below (NeuroVision is always dark), so the page reads as one block. */}
+      <div className={darkProjects.has(project.slug) ? "dark bg-[#0a0708] text-ink" : undefined}>
       <section
         aria-labelledby="problem-title"
-        className="mx-auto grid max-w-[1440px] gap-10 px-5 pb-24 md:grid-cols-2 md:gap-16 md:px-10 md:pb-36"
+        className="mx-auto grid max-w-[1440px] gap-10 px-5 pb-4 pt-16 md:grid-cols-2 md:gap-16 md:px-10 md:pt-24"
       >
         <div>
           <h2
@@ -125,6 +118,40 @@ export default async function ProjectPage({
           </ul>
         </div>
       </section>
+      </div>
+        <ProjectSection
+          project={project}
+          showCaseLink={false}
+          showIntro={false}
+          decisions={project.decisions.length}
+          tone={darkProjects.has(project.slug) ? "dark" : "default"}
+        >
+          <ProjectShowcase slug={project.slug} />
+        </ProjectSection>
+      </div>
+
+      {project.snippets && project.snippets.length > 0 && (
+        <section aria-labelledby="snippets-title" className="mx-auto max-w-[1440px] px-5 pb-24 md:px-10 md:pb-32">
+          <h2 id="snippets-title" className="border-t border-line pt-5 font-display text-2xl uppercase">
+            From the code
+          </h2>
+          <div className="mt-8 divide-y divide-line">
+            {project.snippets.map((snippet) => (
+              <div
+                key={snippet.title}
+                className="grid gap-6 py-10 first:pt-2 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-14 [&>*]:min-w-0"
+              >
+                <div>
+                  <h3 className="font-display text-xl uppercase leading-tight md:text-2xl">{snippet.title}</h3>
+                  <p className="mt-3 max-w-[48ch] leading-relaxed text-ink-soft">{snippet.body}</p>
+                </div>
+                <CodeExcerpt excerpt={snippet.code} className="code-tight" />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
         </>
       )}
 

@@ -22,12 +22,13 @@
 }
 
 .dark {
-  --paper: #0f0b0c;
-  --paper-2: #1c1517;
-  --ink: #eee6dd;
-  --ink-soft: #a3958b;
-  --line: #eee6dd1f;
-  --accent: #d45e70;
+  /* Softer than pure white on near-black: warm off-white text on a lifted, faintly wine-tinted dark. */
+  --paper: #130e0f;
+  --paper-2: #1e1719;
+  --ink: #e4dbd0;
+  --ink-soft: #a39589;
+  --line: #e4dbd01c;
+  --accent: #cc6072;
   --accent-ink: #0f0b0c;
   --saffron: #d2ad62;
   --danger: #ff6b5e;
@@ -461,7 +462,7 @@ body:not(:has([data-hero])) header .header-cta {
 }
 /* Tighter variant (NeuroVision): on phones the lines keep their shape and the block scrolls sideways. */
 @media (max-width: 639px) {
-  .code-tight > div { font-size: 11.5px; padding: .85rem; overflow-x: auto; }
+  .code-tight .code-body { font-size: 11.5px; padding: .85rem .85rem 1.15rem; }
   .code-tight pre { white-space: pre; overflow-wrap: normal; width: max-content; }
   .code-tight .line { display: inline; padding-left: 0; text-indent: 0; }
 }
@@ -516,3 +517,9 @@ pre {
 }
 /* On the projects page, the door link is the current page. */
 body:has(.projects-page) .nav-door::after { transform: scaleX(1); }
+
+/* Stack chips: a small logo in the site's oxblood beside each name; it warms to brass on hover. */
+.tool-chip { transition: border-color 0.3s ease; }
+.tool-logo { color: var(--accent); transition: color 0.3s ease; }
+.tool-chip:hover { border-color: color-mix(in oklab, var(--accent) 45%, transparent); }
+.tool-chip:hover .tool-logo { color: var(--saffron); }

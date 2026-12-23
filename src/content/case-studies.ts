@@ -186,16 +186,20 @@ export const caseStudies: Record<string, CaseStudy> = {
     ],
     lessons: [
       {
-        title: "Users still publishes without an outbox",
-        body: "Scheduling and Discovery use the outbox, but Users publishes user.deleted straight after the delete. If RabbitMQ is down at that exact moment, the cascade never starts. The next step is the same outbox Scheduling already has.",
+        title: "Consul for service discovery",
+        body: "I wrote Discovery myself to understand registration, heartbeats and health checks from the inside. For a production rollout I would hand that job to Consul: health checks, a key-value store and DNS lookups come built in, and the gateway would read its routes from there.",
       },
       {
-        title: "The Redis route table is only a fallback",
-        body: "Reading the cache first is commented out, so every request asks Discovery for routes. Discovery already emits discovery.cache.invalidate when routes change; the gateway should read Redis first and clear it on that event.",
+        title: "Keycloak for identity",
+        body: "The gateway issues and checks JWTs with the admin, doctor and patient roles. Keycloak would take over sign-in, tokens and roles, add single sign-on and two-factor login, and leave every service checking one standard OpenID Connect token.",
       },
       {
-        title: "A consumer can stop on an unknown event",
-        body: "The Users consumer in Scheduling has no default branch, so an event it doesn't know throws and stops it. A default branch, a retry limit and a dead-letter queue would keep one bad message from blocking the rest.",
+        title: "Tracing across the services",
+        body: "Every error already carries a request id. With OpenTelemetry and Grafana Tempo, that id would become a full trace: one request followed through the gateway, RabbitMQ and each service, with timings for every hop.",
+      },
+      {
+        title: "Kubernetes for deployment",
+        body: "Today the whole platform starts with Docker Compose. On Kubernetes, with a Helm chart per service, each service could scale on its own and be updated with rolling deploys and no downtime.",
       },
     ],
   },

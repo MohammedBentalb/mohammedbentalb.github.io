@@ -17,29 +17,58 @@ function SectionTitle({ id, children }: { id: string; children: React.ReactNode 
 export function CaseStudy({ project, study }: Props) {
   return (
     <>
-      <div className="mx-auto max-w-[1440px] px-5 py-10 md:px-10">
-        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft" aria-label="Stack">
+      {/* What it is for, then what was made: the same two columns as the other project pages. */}
+      <section
+        aria-labelledby="problem-title"
+        className="mx-auto grid max-w-[1440px] gap-10 px-5 pb-4 pt-16 md:grid-cols-2 md:gap-16 md:px-10 md:pt-24"
+      >
+        <div>
+          <h2 id="problem-title" className="border-t border-line pt-5 font-display text-2xl uppercase">
+            The problem
+          </h2>
+          <div className="mt-4 space-y-4">
+            {study.problem.map((paragraph) => (
+              <p key={paragraph} className="max-w-[58ch] text-lg leading-relaxed">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h2 className="border-t border-line pt-5 font-display text-2xl uppercase">What I built</h2>
+          <ul className="mt-4 space-y-3">
+            {project.built.map((item) => (
+              <li key={item} className="max-w-[60ch] leading-relaxed text-ink-soft">
+                {item}
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {project.repos.map((repo) => (
+              <li key={repo.href}>
+                <a
+                  href={repo.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline decoration-ink/25 underline-offset-4 hover:decoration-ink"
+                >
+                  {repo.label} on GitHub
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-[1440px] px-5 pt-14 md:px-10">
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line pt-6 text-sm text-ink-soft" aria-label="Stack">
           {project.stack.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
       </div>
 
-      {/* The problem, set large: it is the reason the rest exists. */}
-      <section aria-labelledby="problem-title" className="bg-paper-2">
-        <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-20 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-16 md:px-10 md:py-28">
-          <SectionTitle id="problem-title">The problem</SectionTitle>
-          <div className="space-y-6">
-            {study.problem.map((paragraph) => (
-              <p key={paragraph} className="max-w-[56ch] text-lg leading-relaxed md:text-xl">
-                {paragraph}
-              </p>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="layers-title" className="mx-auto max-w-[1440px] px-5 py-20 md:px-10 md:py-28">
+      <section aria-labelledby="layers-title" className="mx-auto max-w-[1440px] px-5 pb-20 pt-14 md:px-10 md:pb-28">
         <SectionTitle id="layers-title">How it&apos;s built</SectionTitle>
         <p className="mt-4 max-w-[52ch] text-lg text-ink-soft">Four layers, one at a time. Open a card to see how that part works.</p>
         <div className="mt-10">
@@ -77,40 +106,23 @@ export function CaseStudy({ project, study }: Props) {
         </div>
       </section>
 
-      <section aria-labelledby="lessons-title" className="bg-ink text-paper">
+      <section aria-labelledby="lessons-title" className="bg-ink text-paper dark:bg-[#24141a] dark:text-ink">
         <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-20 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-16 md:px-10 md:py-28">
           <div>
-            <SectionTitle id="lessons-title">What I&apos;d change</SectionTitle>
-            <p className="mt-4 max-w-[36ch] text-paper/70">The weak spots I know about, and what fixing them looks like.</p>
+            <SectionTitle id="lessons-title">Where I&apos;d take it next</SectionTitle>
+            <p className="mt-4 max-w-[36ch] text-paper/70 dark:text-ink/70">It works end to end today. These are the upgrades I would make for a production rollout.</p>
           </div>
-          <ul className="divide-y divide-paper/15 border-y border-paper/15">
+          <ul className="divide-y divide-paper/15 border-y border-paper/15 dark:divide-ink/12 dark:border-ink/12">
             {study.lessons.map((lesson) => (
               <li key={lesson.title} className="py-8">
                 <h3 className="font-display text-xl uppercase leading-tight md:text-2xl">{lesson.title}</h3>
-                <p className="mt-3 max-w-[60ch] leading-relaxed text-paper/75">{lesson.body}</p>
+                <p className="mt-3 max-w-[60ch] leading-relaxed text-paper/75 dark:text-ink/75">{lesson.body}</p>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <section aria-label="Source code" className="mx-auto max-w-[1440px] px-5 py-16 md:px-10">
-        <p className="text-sm text-ink-soft">The code</p>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {project.repos.map((repo) => (
-            <li key={repo.href}>
-              <a
-                href={repo.href}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-10 items-center rounded-full border border-ink/20 px-4 text-sm transition-colors hover:border-ink"
-              >
-                {repo.label} on GitHub
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
     </>
   );
 }

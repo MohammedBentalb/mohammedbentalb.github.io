@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useId, useState } from "react";
 
-import { ArrowRight } from "@/components/brand-mark";
 import type { Layer } from "@/content/case-studies";
 import { cn } from "@/lib/utils";
 
@@ -75,32 +74,9 @@ const visuals = { chips: Chips, stores: Stores, events: Events, timeline: Timeli
 export function LayerAccordion({ layers }: { layers: Layer[] }) {
   const [open, setOpen] = useState(0);
   const baseId = useId();
-  const move = (by: number) => setOpen((o) => (o + by + layers.length) % layers.length);
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-end gap-4">
-        <p className="mr-auto text-sm text-ink-soft xl:mr-0">
-          ({String(layers.length).padStart(2, "0")}) Layers
-        </p>
-        <button
-          type="button"
-          onClick={() => move(-1)}
-          aria-label="Previous layer"
-          className="flex size-10 items-center justify-center rounded-full border border-ink/20 transition-colors hover:border-ink"
-        >
-          <ArrowRight className="rotate-180" />
-        </button>
-        <button
-          type="button"
-          onClick={() => move(1)}
-          aria-label="Next layer"
-          className="flex size-10 items-center justify-center rounded-full bg-ink text-paper transition-colors hover:bg-accent hover:text-accent-ink"
-        >
-          <ArrowRight />
-        </button>
-      </div>
-
       <div className="flex flex-col gap-3 xl:h-[clamp(540px,74vh,640px)] xl:flex-row">
         {layers.map((layer, i) => {
           const isOpen = i === open;

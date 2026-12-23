@@ -9,6 +9,7 @@ import { site } from "@/content/site";
 const nav = [
   { href: "/#about", label: "About me" },
   { href: "/#work", label: "Featured work" },
+  { href: "/#stack", label: "Stack" },
   { href: "/#experience", label: "Experience" },
   { href: "/#cv", label: "CV" },
 ];
@@ -63,7 +64,7 @@ export function Header() {
           <ThemeToggle />
           <Link
             href="/#contact"
-            className="header-cta group/cta inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[#f1ece4] px-4 text-sm font-medium text-[#161112] transition-colors duration-300 hover:!bg-[#8e2433] hover:!text-[#f1ece4]"
+            className="header-cta group/cta inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[#f1ece4] px-4 text-sm font-medium text-[#161112] dark:bg-[#e4dbd0] transition-colors duration-300 hover:!bg-[#8e2433] hover:!text-[#f1ece4]"
           >
             Get in touch
             <ArrowRight className="text-accent transition-[color,transform] duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:text-[#f1ece4]" />

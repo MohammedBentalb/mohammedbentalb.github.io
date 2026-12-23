@@ -20,8 +20,13 @@ export function Footer() {
             </a>
           </li>
           <li>
-            <a className="hover:text-ink" href={site.cvPath} target="_blank" rel="noreferrer">
-              CV (PDF, French)
+            <a className="hover:text-ink" href={site.cv.en.path} target="_blank" rel="noreferrer">
+              CV (English)
+            </a>
+          </li>
+          <li>
+            <a className="hover:text-ink" href={site.cv.fr.path} target="_blank" rel="noreferrer" hrefLang="fr">
+              CV (French)
             </a>
           </li>
         </ul>
