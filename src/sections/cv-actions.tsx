@@ -1,31 +1,26 @@
 "use client";
 
-import { useState } from "react";
-
 import { ArrowRight } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { site } from "@/content/site";
 import { cn } from "@/lib/utils";
-
-type Lang = keyof typeof site.cv;
+import type { CvLang } from "@/sections/cv-sheets";
 
 // Pick the language first; both buttons then act on that version of the CV.
-export function CvActions() {
-  const [lang, setLang] = useState<Lang>("en");
+export function CvActions({ lang, onPick }: { lang: CvLang; onPick: (lang: CvLang) => void }) {
   const cv = site.cv[lang];
 
   return (
-    <div className="mt-8 md:mt-auto md:pt-10">
-      <div role="radiogroup" aria-label="CV language" className="inline-flex rounded-full bg-paper p-1 ring-1 ring-line">
-        {(Object.keys(site.cv) as Lang[]).map((key) => (
+    <div className="mt-8 lg:mt-auto lg:pt-10">
+      <div role="group" aria-label="CV language" className="inline-flex rounded-full bg-paper p-1 ring-1 ring-line">
+        {(Object.keys(site.cv) as CvLang[]).map((key) => (
           <button
             key={key}
             type="button"
-            role="radio"
-            aria-checked={lang === key}
-            onClick={() => setLang(key)}
+            aria-pressed={lang === key}
+            onClick={() => onPick(key)}
             className={cn(
-              "h-9 rounded-full px-4 text-sm font-medium transition-colors duration-300",
+              "h-10 rounded-full px-4 text-sm font-medium transition-colors duration-300",
               lang === key ? "bg-ink text-paper" : "text-ink-soft hover:text-ink",
             )}
           >

@@ -106,17 +106,17 @@ export function CaseStudy({ project, study }: Props) {
         </div>
       </section>
 
-      <section aria-labelledby="lessons-title" className="bg-ink text-paper dark:bg-[#24141a] dark:text-ink">
+      <section aria-labelledby="lessons-title" className="bg-[#8e2433] text-[#f1ece4] dark:bg-[linear-gradient(135deg,#5c1b26,#3e1219)]">
         <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-20 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-16 md:px-10 md:py-28">
           <div>
             <SectionTitle id="lessons-title">Where I&apos;d take it next</SectionTitle>
-            <p className="mt-4 max-w-[36ch] text-paper/70 dark:text-ink/70">It works end to end today. These are the upgrades I would make for a production rollout.</p>
+            <p className="mt-4 max-w-[36ch] text-[#f1ece4]/85">It works end to end today. These are the upgrades I would make for a production rollout.</p>
           </div>
-          <ul className="divide-y divide-paper/15 border-y border-paper/15 dark:divide-ink/12 dark:border-ink/12">
+          <ul className="divide-y divide-[#f1ece4]/20 border-y border-[#f1ece4]/20">
             {study.lessons.map((lesson) => (
               <li key={lesson.title} className="py-8">
                 <h3 className="font-display text-xl uppercase leading-tight md:text-2xl">{lesson.title}</h3>
-                <p className="mt-3 max-w-[60ch] leading-relaxed text-paper/75 dark:text-ink/75">{lesson.body}</p>
+                <p className="mt-3 max-w-[60ch] leading-relaxed text-[#f1ece4]/85">{lesson.body}</p>
               </li>
             ))}
           </ul>

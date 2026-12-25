@@ -159,7 +159,10 @@ function Stages({ code }: { code: ReactNode }) {
   const stage = stages[active];
 
   return (
-    <div className="flex flex-col">
+    <div className="relative flex flex-col">
+      <TryHint arrow="down-right" floating className="mb-4 lg:mb-1">
+        click a number to see each step
+      </TryHint>
       <ol
         className="grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-4"
         aria-label="Models, in the order they were built"
@@ -219,7 +222,7 @@ function Stages({ code }: { code: ReactNode }) {
         </AnimatePresence>
       </div>
 
-      <div className="mt-auto">
+      <div className="mt-auto pt-8">
         <p className="mb-3 text-ink">
           Then the gate. Any run can be trained, but only a better one becomes
           the champion:

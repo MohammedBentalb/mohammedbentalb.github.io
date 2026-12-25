@@ -8,7 +8,7 @@ export function Footer() {
         <p>
           {site.name}, {site.location}. <LocalTime /> here now.
         </p>
-        <ul className="flex gap-5">
+        <ul className="flex flex-wrap gap-x-5 gap-y-2 whitespace-nowrap">
           <li>
             <a className="hover:text-ink" href={site.socials.github} target="_blank" rel="noreferrer">
               GitHub

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, m, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, m, useScroll, useTransform } from "motion/react";
 
 import Link from "@/components/transition/transition-link";
 import { projects } from "@/content/projects";
+import { useCalmMotion } from "@/lib/use-calm-motion";
 
 /*
   No box, no banner. A thin thread draws itself down from the project cards into the first case
@@ -14,7 +15,7 @@ import { projects } from "@/content/projects";
 
 export function CaseStudiesThread() {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useCalmMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 55%"] });
   const top = useTransform(scrollYProgress, [0, 0.45], [0, 1]);
   const bottom = useTransform(scrollYProgress, [0.55, 1], [0, 1]);
@@ -26,7 +27,7 @@ export function CaseStudiesThread() {
       ref={ref}
       id="case-studies"
       data-anchor
-      className="flex flex-col items-center bg-paper pt-6 text-center md:pt-10"
+      className="flex flex-col items-center pt-6 text-center md:pt-10"
       aria-label="Case studies"
       role="group"
     >
@@ -44,7 +45,7 @@ export function CaseStudiesThread() {
 export function CaseStudiesRail() {
   const [active, setActive] = useState(-1);
   const [progress, setProgress] = useState(0);
-  const reduce = useReducedMotion();
+  const reduce = useCalmMotion();
 
   useEffect(() => {
     const sections = projects.map((p) => document.getElementById(p.slug)).filter(Boolean) as HTMLElement[];

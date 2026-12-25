@@ -43,7 +43,13 @@ export default function ProjectsPage() {
         </Link>
         <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] md:items-end [&>*]:min-w-0">
           <h1 className="font-display text-[13vw] uppercase leading-[0.9] md:text-[min(8vw,8.5rem)]">
-            All <span className="text-accent">{total}</span>
+            All{" "}
+            <span className="relative inline-block text-accent">
+              <svg aria-hidden="true" viewBox="0 0 170 100" preserveAspectRatio="none" className="hand-ring">
+                <path pathLength={1} d="M119 7C75 -2 20 10 7 40C-7 74 44 98 95 96C146 93 173 70 167 42C160 16 116 1 65 9" />
+              </svg>
+              <span className="relative">{total}</span>
+            </span>
             <br />
             projects
           </h1>

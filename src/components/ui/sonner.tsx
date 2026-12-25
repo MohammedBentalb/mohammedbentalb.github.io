@@ -9,9 +9,13 @@ function Toaster(props: ToasterProps) {
     <Sonner
       theme={resolvedTheme === "dark" ? "dark" : "light"}
       position="bottom-center"
+      // above the case-study progress pill that sits at the bottom of the home page
+      offset={{ bottom: 92 }}
+      mobileOffset={{ bottom: 84 }}
       toastOptions={{
         classNames: {
-          toast: "!bg-ink !text-paper !border-0 !rounded-md !font-sans",
+          toast: "!bg-ink !text-paper !border-0 !rounded-xl !font-sans",
+          description: "!text-paper/75",
         },
       }}
       {...props}

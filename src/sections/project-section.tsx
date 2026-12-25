@@ -27,7 +27,7 @@ export function ProjectSection({ project, children, decisions = 0, tone = "defau
       id={project.slug}
       aria-labelledby={showIntro ? headingId : undefined}
       aria-label={showIntro ? undefined : `${project.title} demo`}
-      className={cn("scroll-mt-16 bg-paper text-ink", tone === "dark" && "dark bg-[#0a0708]")}
+      className={cn("scroll-mt-16 text-ink", tone === "dark" && "dark bg-[#0a0708]")}
     >
       <div className={cn("mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-32", !showIntro && "pt-10 md:pt-14")}>
         {showIntro && (

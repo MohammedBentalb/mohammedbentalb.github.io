@@ -1,11 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { m, useInView } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { animate, useInView } from "motion/react";
 import { Check, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { GlowFrame, TryHint } from "@/components/interactive-hint";
+import { useCalmMotion } from "@/lib/use-calm-motion";
 import { cn } from "@/lib/utils";
 
 type TaskState = "idle" | "running" | "success";
@@ -20,6 +22,8 @@ const tasks = [
 ] as const;
 
 // Held-out test results from the project notebook.
+const accuracy = 75.5;
+const macroF1 = 0.755;
 const classScores = [
   { label: "High risk", f1: 0.816 },
   { label: "Low risk", f1: 0.812 },
@@ -28,12 +32,18 @@ const classScores = [
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function Dag() {
+function Dag({ running, setRunning }: { running: boolean; setRunning: (value: boolean) => void }) {
   const [states, setStates] = useState<TaskState[]>(() =>
     tasks.map(() => "idle"),
   );
-  const [running, setRunning] = useState(false);
   const [started, setStarted] = useState(false);
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
 
   async function trigger() {
     setStarted(true);
@@ -42,9 +52,15 @@ function Dag() {
     for (let i = 0; i < tasks.length; i++) {
       setStates((s) => s.map((v, j) => (j === i ? "running" : v)));
       await sleep(tasks[i].ms);
+      if (!here.current) return;
       setStates((s) => s.map((v, j) => (j === i ? "success" : v)));
     }
     setRunning(false);
+    toast("Best model chosen", {
+      description: `Picked on macro F1, then tested on data it had never seen: ${accuracy}% accuracy.`,
+      icon: <Check className="size-4" />,
+      duration: 5000,
+    });
   }
 
   const done = states.every((s) => s === "success");
@@ -55,10 +71,13 @@ function Dag() {
         <p className="font-mono text-sm text-ink-soft">
           mental_health_pipeline
         </p>
-        <div className="flex items-end gap-3">
+        {/* on phones the note sits above the button and points down onto it */}
+        <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
           <TryHint
             done={started}
             arrow="down-right"
+            beside="sm"
+            className="max-sm:mr-10"
           >
             run the pipeline
           </TryHint>
@@ -112,9 +131,31 @@ function Dag() {
   );
 }
 
-function Scores() {
+/** The results. They drop to zero while the pipeline runs and are written again once `evaluate` is done. */
+function Scores({ running }: { running: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-20% 0px" });
+  const calm = useCalmMotion();
+  // 0 is empty, 1 is the full score; every number and bar below follows it.
+  const [fill, setFill] = useState(1);
+  const last = useRef(1);
+  const seen = useRef(false);
+
+  useEffect(() => {
+    // Until they are first seen the scores wait at zero, so they are written as the visitor arrives.
+    if (inView || calm) seen.current = true;
+    const target = running || !seen.current ? 0 : 1;
+    if (last.current === target) return;
+    const run = animate(last.current, target, {
+      duration: calm || !seen.current ? 0 : running ? 0.45 : 1.3,
+      ease: [0.2, 0.7, 0.2, 1],
+      onUpdate: (v) => {
+        last.current = v;
+        setFill(v);
+      },
+    });
+    return () => run.stop();
+  }, [running, inView, calm]);
 
   return (
     <div
@@ -125,13 +166,13 @@ function Scores() {
         <div>
           <dt className="text-sm text-ink-soft">Test accuracy</dt>
           <dd className="font-display text-5xl tabular-nums leading-none md:text-6xl">
-            75.5%
+            {(accuracy * fill).toFixed(1)}%
           </dd>
         </div>
         <div>
           <dt className="text-sm text-ink-soft">Macro F1</dt>
           <dd className="font-display text-5xl tabular-nums leading-none md:text-6xl">
-            0.755
+            {(macroF1 * fill).toFixed(3)}
           </dd>
         </div>
       </dl>
@@ -145,17 +186,12 @@ function Scores() {
             >
               <span>{c.label}</span>
               <span className="h-2.5 overflow-hidden rounded-full bg-paper-2">
-                <m.span
-                  className={cn(
-                    "block h-full rounded-full",
-                    c.f1 < 0.7 ? "bg-saffron" : "bg-accent",
-                  )}
-                  initial={{ width: 0 }}
-                  animate={{ width: inView ? `${c.f1 * 100}%` : 0 }}
-                  transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}
+                <span
+                  className={cn("block h-full rounded-full", c.f1 < 0.7 ? "bg-saffron" : "bg-accent")}
+                  style={{ width: `${c.f1 * fill * 100}%` }}
                 />
               </span>
-              <span className="text-right tabular-nums">{c.f1.toFixed(2)}</span>
+              <span className="text-right tabular-nums">{(c.f1 * fill).toFixed(2)}</span>
             </li>
           ))}
         </ul>
@@ -169,10 +205,11 @@ function Scores() {
 }
 
 export function LanternPipeline() {
+  const [running, setRunning] = useState(false);
   return (
     <div className="space-y-16">
-      <Dag />
-      <Scores />
+      <Dag running={running} setRunning={setRunning} />
+      <Scores running={running} />
     </div>
   );
 }

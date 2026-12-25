@@ -17,7 +17,7 @@ export function Experience() {
         {experience.map((item) => (
           <li key={item.title} className="grid gap-3 border-b border-line py-8 md:grid-cols-[minmax(0,2fr)_minmax(0,4fr)_minmax(0,6fr)] md:gap-10">
             <p className="text-sm tabular-nums text-ink-soft md:pt-1.5">{item.period}</p>
-            <div>
+            <div className="path-stop pl-5 md:pl-0" data-now={/now/i.test(item.period)}>
               <h3 className="font-display text-xl uppercase leading-tight md:text-2xl">{item.place}</h3>
               <p className="mt-1 text-ink-soft">{item.title}</p>
             </div>

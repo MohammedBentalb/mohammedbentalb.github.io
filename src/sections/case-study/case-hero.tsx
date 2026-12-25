@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { m, useScroll, useTransform } from "motion/react";
 
 import Link from "@/components/transition/transition-link";
@@ -10,17 +10,12 @@ import type { Project } from "@/content/projects";
 import { cameFrom } from "@/components/providers/route-memory";
 
 /*
-  The opening of a case-study page: one photo edge to edge, the project name set very
-  large over its dark lower part, and the short version of the story beside it.
-  The photo drifts slower than the page and the text lifts away as you scroll.
+  The opening of a case-study page: one photo edge to edge with the project name set very
+  large over it, and a tab of the page's own paper cut into its lower right corner for the
+  short version of the story. The photo drifts slower than the page and the name lifts away
+  as you scroll; the tab is part of the page and stays put.
 */
-/** Fits the name on one line: long names get smaller, short ones stop at 13rem. */
-function titleSize(title: string) {
-  return `min(13rem, calc((100vw - 5rem) / ${(title.length * 0.8).toFixed(2)}))`;
-}
-
-/** `dark` paints behind the rounded corners when the section below is dark too. */
-export function CaseHero({ project, dark = false }: { project: Project; dark?: boolean }) {
+export function CaseHero({ project }: { project: Project }) {
   const ref = useRef<HTMLElement>(null);
   // Back leads where the visitor came from: the home page's selected work, or (by default) all projects.
   const [back, setBack] = useState({ href: "/projects", label: "All projects" });
@@ -36,8 +31,8 @@ export function CaseHero({ project, dark = false }: { project: Project; dark?: b
   const copyOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
 
   return (
-    <section ref={ref} aria-labelledby="case-title" data-hero="photo" className={dark ? "bg-[#0a0708]" : undefined}>
-      <div className="relative isolate flex min-h-[max(36rem,92svh)] flex-col overflow-hidden rounded-b-[2rem] bg-[#140709] text-[#f6efe6]">
+    <section ref={ref} aria-labelledby="case-title" data-hero="photo">
+      <div className="case-hero">
         <m.div style={{ y: bgY }} className="absolute inset-0 -z-20 scale-[1.08]">
           <Image
             src={project.hero.src}
@@ -51,52 +46,44 @@ export function CaseHero({ project, dark = false }: { project: Project; dark?: b
           />
         </m.div>
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-black/50 to-transparent" />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[70%] bg-gradient-to-t from-[#140709] via-[#140709]/70 to-transparent"
-        />
+        <div aria-hidden="true" className="case-hero-shade" />
 
-        <m.div style={{ y: copyY, opacity: copyOpacity }} className="mt-auto px-5 pb-8 md:px-10 md:pb-12">
-          <p className="hero-line text-sm text-white/70">
-            <Link href={back.href} className="underline decoration-white/30 underline-offset-4 hover:text-white hover:decoration-white">
+        <m.div style={{ y: copyY, opacity: copyOpacity }} className="case-hero-copy">
+          <p className="hero-line text-sm text-white/90 [text-shadow:0_1px_10px_rgb(0_0_0/0.7)]">
+            <Link href={back.href} className="underline decoration-white/40 underline-offset-4 hover:text-white hover:decoration-white">
               {back.label}
             </Link>
             <span aria-hidden="true"> / </span>
             {project.kind}, {project.year}
           </p>
-
+          {/* --n fits the name on one line: long names get smaller, short ones stop at 13rem. */}
           <h1
             id="case-title"
-            className="hero-line mt-4 whitespace-nowrap font-display uppercase leading-[0.86] [animation-delay:0.08s]"
-            style={{ fontSize: titleSize(project.title) }}
+            className="case-hero-title hero-line whitespace-nowrap font-display uppercase leading-[0.86] [animation-delay:0.08s]"
+            style={{ "--n": (project.title.length * 0.8).toFixed(2) } as CSSProperties}
           >
             {project.title}
           </h1>
-
-          <div className="hero-line mt-8 grid gap-6 border-t border-white/20 pt-6 [animation-delay:0.18s] md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:items-start [&>*]:min-w-0">
-            <p className="flex items-center gap-3 font-display text-xl uppercase md:text-2xl">
+          <div className="case-hero-tagline">
+            <p className="hero-line flex items-center gap-3 font-display text-xl uppercase [animation-delay:0.18s] md:text-2xl">
               <ArrowRight className="size-5 text-[#f0b04a]" />
               {project.tagline}
             </p>
-            <div>
-              <p className="leading-relaxed text-white/85">{project.summary}</p>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {project.repos.slice(0, 2).map((repo) => (
-                  <li key={repo.href}>
-                    <a
-                      href={repo.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex h-10 items-center rounded-full border border-white/25 bg-white/10 px-4 text-sm backdrop-blur-md transition-colors hover:border-white/60 hover:bg-white/20"
-                    >
-                      {repo.label} on GitHub
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
         </m.div>
+
+        <div className="case-hero-tab">
+          <p className="leading-relaxed">{project.summary}</p>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {project.repos.slice(0, 2).map((repo) => (
+              <li key={repo.href}>
+                <a href={repo.href} target="_blank" rel="noreferrer" className="case-hero-repo">
+                  {repo.label} on GitHub
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

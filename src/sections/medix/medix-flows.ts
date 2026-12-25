@@ -17,30 +17,33 @@ export type ServiceNode = {
 };
 
 export const BUS_X = 780;
-export const BUS_BOTTOM = 440;
+export const BUS_BOTTOM = 458;
 
+// One grid: the client side on the left, the gateway alone in the middle, the four services evenly
+// spaced around its height, and the bus on the right.
 export const nodes: ServiceNode[] = [
-  { id: "client", label: "Client", tech: "React 19", at: { x: 80, y: 260 } },
-  { id: "gateway", label: "Gateway", tech: "Symfony 8", at: { x: 270, y: 260 } },
-  { id: "redis", label: "Route cache", tech: "Redis", at: { x: 120, y: 430 } },
-  { id: "discovery", label: "Discovery", tech: "Laravel", at: { x: 270, y: 60 } },
-  { id: "users", label: "Users", tech: "Laravel", at: { x: 590, y: 140 } },
-  { id: "scheduling", label: "Scheduling", tech: "Laravel", at: { x: 590, y: 260 } },
-  { id: "records", label: "Records", tech: "Laravel", at: { x: 590, y: 380 } },
+  { id: "client", label: "Client", tech: "React 19", at: { x: 80, y: 228 } },
+  { id: "gateway", label: "Gateway", tech: "Symfony 8", at: { x: 290, y: 228 } },
+  { id: "redis", label: "Route cache", tech: "Redis", at: { x: 80, y: 60 } },
+  { id: "discovery", label: "Discovery", tech: "Laravel", at: { x: 570, y: 60 } },
+  { id: "users", label: "Users", tech: "Laravel", at: { x: 570, y: 172 } },
+  { id: "scheduling", label: "Scheduling", tech: "Laravel", at: { x: 570, y: 284 } },
+  { id: "records", label: "Records", tech: "Laravel", at: { x: 570, y: 396 } },
 ];
 
 const nodeById = Object.fromEntries(nodes.map((n) => [n.id, n])) as Record<ServiceId, ServiceNode>;
 
+// The links close in on the middle of the bus, mirroring the way they leave the gateway.
 const busTaps: Record<BusTap, Point> = {
-  "bus:discovery": { x: BUS_X, y: 60 },
-  "bus:users": { x: BUS_X, y: 140 },
-  "bus:scheduling": { x: BUS_X, y: 260 },
-  "bus:records": { x: BUS_X, y: 380 },
+  "bus:discovery": { x: BUS_X, y: 96 },
+  "bus:users": { x: BUS_X, y: 184 },
+  "bus:scheduling": { x: BUS_X, y: 272 },
+  "bus:records": { x: BUS_X, y: 360 },
   "bus:gateway": { x: BUS_X, y: BUS_BOTTOM },
 };
 
 const waypoints: Record<Waypoint, Point> = {
-  "gw:low": { x: 270, y: BUS_BOTTOM },
+  "gw:low": { x: 400, y: BUS_BOTTOM },
 };
 
 export function pointOf(id: PointId): Point {
@@ -63,6 +66,52 @@ export const edges: Array<[PointId, PointId]> = [
   ["gateway", "gw:low"],
   ["gw:low", "bus:gateway"],
 ];
+
+type Curve = [Point, Point, Point, Point];
+
+/**
+ * Links that turn a corner say how. Every other link uses the same soft S: it leaves level and
+ * arrives level, so the fan out of the gateway and the way into the bus read as one gesture.
+ */
+const bends: Record<string, [Point, Point]> = {
+  "gateway-redis": [{ x: 290, y: 120 }, { x: 250, y: 60 }],
+  "gateway-gw:low": [{ x: 290, y: 380 }, { x: 325, y: BUS_BOTTOM }],
+  "records-discovery": [{ x: 700, y: 396 }, { x: 700, y: 60 }],
+};
+
+/** The curve between two points, the same line in both directions. Along the bus it stays straight. */
+export function curveOf(from: PointId, to: PointId): Curve {
+  const p = pointOf(from);
+  const q = pointOf(to);
+  const there = bends[`${from}-${to}`];
+  if (there) return [p, there[0], there[1], q];
+  const back = bends[`${to}-${from}`];
+  if (back) return [p, back[1], back[0], q];
+  if (p.x === q.x) return [p, p, q, q];
+  const mid = (p.x + q.x) / 2;
+  return [p, { x: mid, y: p.y }, { x: mid, y: q.y }, q];
+}
+
+export function pathOf(from: PointId, to: PointId) {
+  const [p, a, b, q] = curveOf(from, to);
+  return `M${p.x} ${p.y}C${a.x} ${a.y} ${b.x} ${b.y} ${q.x} ${q.y}`;
+}
+
+/** Points along the curve for the travelling request, closer together at the ends so it starts and lands softly. */
+export function stepsAlong(from: PointId, to: PointId, count = 18) {
+  const [p, a, b, q] = curveOf(from, to);
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (let i = 0; i <= count; i++) {
+    const s = i / count;
+    const t = s * s * (3 - 2 * s);
+    const u = 1 - t;
+    const at = (k: "x" | "y") => u * u * u * p[k] + 3 * u * u * t * a[k] + 3 * u * t * t * b[k] + t * t * t * q[k];
+    xs.push(at("x"));
+    ys.push(at("y"));
+  }
+  return { xs, ys };
+}
 
 export type Tone = "info" | "ok" | "error";
 export type OutboxState = "pending" | "published";

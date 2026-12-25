@@ -5,16 +5,16 @@ import {
   animate,
   m,
   useInView,
-  useReducedMotion,
   useScroll,
   useTransform,
   type MotionValue,
 } from "motion/react";
+import { useCalmMotion } from "@/lib/use-calm-motion";
 
 /*
   A short introduction read at the speed you scroll: the section stays pinned while the
-  sentence fills in word by word. Behind it, faint rings spread out from a warm glow like light
-  from a lantern, one ring catching the accent colour as the sentence moves along.
+  sentence fills in word by word. Behind it, the hero's island turns into its own contour map,
+  opening from the summit as the sentence moves along.
 */
 
 type Token = { word: string };
@@ -62,72 +62,28 @@ function Word({
   return <m.span style={{ opacity }}>{text}</m.span>;
 }
 
-const RINGS = [140, 250, 360, 470, 580, 690, 800];
-
-function Ring({
-  r,
-  index,
-  progress,
-}: {
-  r: number;
-  index: number;
-  progress: MotionValue<number>;
-}) {
-  const at = index / RINGS.length;
-  // Each ring brightens as the reading passes it, and one at a time takes the accent colour.
-  const opacity = useTransform(
-    progress,
-    [at - 0.08, at, at + 0.2],
-    [0.35, 1, 0.55],
-  );
-  const accent = useTransform(progress, [at - 0.06, at, at + 0.1], [0, 1, 0]);
-  return (
-    <g>
-      <m.circle
-        cx={1330}
-        cy={480}
-        r={r}
-        className="stroke-ink/[0.09]"
-        strokeWidth={1}
-        style={{ opacity }}
-      />
-      <m.circle
-        cx={1330}
-        cy={480}
-        r={r}
-        className="stroke-accent"
-        strokeWidth={1.5}
-        style={{ opacity: accent }}
-      />
-    </g>
-  );
-}
-
 function Backdrop({ progress }: { progress?: MotionValue<number> }) {
   const still = useTransform(() => 0.6);
   const p = progress ?? still;
-  const scale = useTransform(p, [0, 1], [0.9, 1.08]);
   const glow = useTransform(p, [0, 0.5, 1], [0.5, 1, 0.8]);
+  // The map opens from the summit outwards while the sentence fills in.
+  const reveal = useTransform(p, (v) => `circle(${progress ? 12 + v * 100 : 150}% at 78% 46%)`);
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
-      <m.div
-        style={{ opacity: glow }}
-        className="absolute right-[-22%] top-1/2 aspect-square w-[70vmax] -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--accent)_16%,transparent),transparent)]"
-      />
-      <m.svg
-        viewBox="0 0 1440 940"
-        preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 h-full w-full"
-        fill="none"
-        style={{ scale, transformOrigin: "92% 51%" }}
-      >
-        {RINGS.map((r, i) => (
-          <Ring key={r} r={r} index={i} progress={p} />
-        ))}
-      </m.svg>
+      <div className="about-glow absolute inset-0">
+        <m.div
+          style={{ opacity: glow }}
+          className="absolute right-[-22%] top-1/2 aspect-square w-[70vmax] -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--accent)_16%,transparent),transparent)]"
+        />
+      </div>
+      <div className="about-map absolute inset-0">
+        <m.div style={{ clipPath: reveal }} className="absolute inset-0">
+          <div className="map" />
+        </m.div>
+      </div>
     </div>
   );
 }
@@ -162,7 +118,7 @@ function Counter({
 export function Intro() {
   const ref = useRef<HTMLElement>(null);
   const factsRef = useRef<HTMLDListElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useCalmMotion();
   const factsInView = useInView(factsRef, { once: true, amount: 0.6 });
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -179,7 +135,7 @@ export function Intro() {
       id="about"
       data-anchor-top
       aria-labelledby="intro-title"
-      className={reduce ? "" : "h-[260svh]"}
+      className={reduce ? "" : "h-[220svh]"}
     >
       <div
         className={

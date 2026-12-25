@@ -26,21 +26,30 @@ type TryHintProps = {
   done?: boolean;
   /** Which way the arrow curls: down to the left, or down to the right. */
   arrow?: "down-left" | "down-right";
+  /** A different direction below md, for when the control sits elsewhere on phones. */
+  mobileArrow?: "down-left" | "down-right";
+  /** From this size up the control sits to the right of the note, so the arrow points sideways into it. */
+  beside?: "sm" | "lg";
   /** From lg up, sit just above the control without taking space, so it lines up with its neighbours (needs a `relative` parent). Below lg it sits in the flow, so it never covers other text. */
   floating?: boolean;
   className?: string;
 };
 
-export function TryHint({ children, done = false, arrow = "down-left", floating = false, className }: TryHintProps) {
+export function TryHint({ children, done = false, arrow = "down-left", mobileArrow, beside, floating = false, className }: TryHintProps) {
+  // with a phone-only direction, each arrow shows only at its own screen size
+  const small = mobileArrow ?? arrow;
+  const shows = (dir: "down-left" | "down-right") =>
+    small === dir && arrow === dir ? "" : small === dir ? "md:hidden" : arrow === dir ? "max-md:hidden" : "hidden";
   return (
     <p
       aria-hidden="true"
       data-done={done}
       className={cn("try-hint", floating && "mb-2 lg:pointer-events-none lg:absolute lg:bottom-full lg:left-2 lg:mb-3 lg:whitespace-nowrap", className)}
     >
-      {arrow === "down-left" && <HintArrow className="-scale-x-100" />}
+      {(small === "down-left" || arrow === "down-left") && <HintArrow className={cn("-scale-x-100", shows("down-left"))} />}
       <span>{children}</span>
-      {arrow === "down-right" && <HintArrow />}
+      {(small === "down-right" || arrow === "down-right") && <HintArrow className={cn(shows("down-right"), beside === "sm" && "sm:hidden", beside === "lg" && "lg:hidden")} />}
+      {beside && <SideArrow className={beside === "sm" ? "max-sm:hidden" : "max-lg:hidden"} />}
     </p>
   );
 }
@@ -50,6 +59,16 @@ function HintArrow({ className }: { className?: string }) {
     <svg viewBox="0 0 48 40" className={cn("try-hint-arrow", className)} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <path className="try-hint-stroke" d="M4 6c14-2 30 4 34 26" />
       <path className="try-hint-stroke" d="M31 26l7 7 4-9" />
+    </svg>
+  );
+}
+
+/** Leaves the last letter and lands level with the middle of the control next to it. */
+function SideArrow({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 56 32" className={cn("try-hint-arrow try-hint-arrow-side", className)} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path className="try-hint-stroke" d="M4 12C17 3 36 6 50 24" />
+      <path className="try-hint-stroke" d="M39 21.6L50 24L51.5 13" />
     </svg>
   );
 }

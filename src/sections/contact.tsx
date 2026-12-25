@@ -3,6 +3,8 @@
 import { toast } from "sonner";
 
 import { ArrowRight } from "@/components/brand-mark";
+import { ChangingNote } from "@/components/changing-note";
+import { ContourField } from "@/components/contour-field";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { site } from "@/content/site";
@@ -20,7 +22,9 @@ export function Contact() {
   return (
     <section id="contact" aria-labelledby="contact-title" className="p-2 md:p-3">
       <div data-anchor className="relative overflow-hidden rounded-2xl bg-[#8e2433] px-5 dark:bg-[linear-gradient(135deg,#5c1b26,#3e1219)] py-20 text-[#f1ece4] md:px-10 md:py-28">
+        <ContourField />
         <div className="relative mx-auto max-w-[1440px]">
+          <ChangingNote className="absolute bottom-full right-1 mb-5 md:mb-6" />
           <h2 id="contact-title" className="font-display text-[10.5vw] uppercase leading-[0.9] md:text-[min(7.4vw,7.4rem)]">
             Let&apos;s build
             <span className="flex items-center gap-[0.2em]">

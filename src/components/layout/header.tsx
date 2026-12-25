@@ -64,10 +64,17 @@ export function Header() {
           <ThemeToggle />
           <Link
             href="/#contact"
-            className="header-cta group/cta inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[#f1ece4] px-4 text-sm font-medium text-[#161112] dark:bg-[#e4dbd0] transition-colors duration-300 hover:!bg-[#8e2433] hover:!text-[#f1ece4]"
+            aria-label="Get in touch"
+            className="header-cta group/cta inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[#f1ece4] px-3 text-sm font-medium text-[#161112] min-[350px]:px-4 dark:bg-[#e4dbd0] transition-colors duration-300 hover:!bg-[#8e2433] hover:!text-[#f1ece4]"
           >
-            Get in touch
-            <ArrowRight className="text-accent transition-[color,transform] duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:text-[#f1ece4]" />
+            {/* the label shortens on narrow phones so the bar never spills off the screen */}
+            <span className="hidden sm:inline">Get in touch</span>
+            <span className="hidden min-[350px]:inline sm:hidden">Contact</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" className="size-[18px] min-[350px]:hidden" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round">
+              <rect x="2.5" y="4.5" width="15" height="11" rx="2" />
+              <path d="M3 5.5l7 5.5 7-5.5" strokeLinecap="round" />
+            </svg>
+            <ArrowRight className="hidden text-accent min-[350px]:block transition-[color,transform] duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:text-[#f1ece4]" />
           </Link>
         </div>
       </div>

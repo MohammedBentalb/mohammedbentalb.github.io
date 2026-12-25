@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getProject, projects } from "@/content/projects";
 import { projectJsonLd } from "@/lib/json-ld";
 import { getCaseStudy } from "@/content/case-studies";
+import { Toaster } from "@/components/ui/sonner";
 import { CaseHero } from "@/sections/case-study/case-hero";
 import { CaseStudy } from "@/sections/case-study/case-study";
 import { ProjectSection } from "@/sections/project-section";
@@ -166,6 +167,7 @@ export default async function ProjectPage({
           </span>
         </div>
       </Link>
+      {project.slug === "lantern" && <Toaster />}
     </article>
   );
 }
