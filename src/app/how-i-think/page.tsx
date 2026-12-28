@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 
+import { Toaster } from "@/components/ui/sonner";
 import { SITE_URL, site } from "@/content/site";
+import { Heavy } from "@/sections/think/heavy/heavy";
 import { Layers } from "@/sections/think/layers/layers";
+import { Memory } from "@/sections/think/memory/memory";
 import { Opening } from "@/sections/think/opening/opening";
 import { Patterns } from "@/sections/think/patterns/patterns";
 import { Principles } from "@/sections/think/principles/principles";
 import { Questions } from "@/sections/think/questions/questions";
+import { Scale } from "@/sections/think/scale/scale";
 import { System } from "@/sections/think/system/system";
 
 const description =
@@ -45,6 +49,10 @@ export default function HowIThinkPage() {
       <Patterns />
       <Layers />
       <System />
+      <Scale />
+      <Memory />
+      <Heavy />
+      <Toaster offset={{ bottom: 28 }} mobileOffset={{ bottom: 16 }} />
     </article>
   );
 }

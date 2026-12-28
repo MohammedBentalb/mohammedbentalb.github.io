@@ -1,0 +1,645 @@
+/* ---------- S9 heavy work: background workers ---------- */
+.heavy {
+  --arch: clamp(6.5rem, 30vw, 15rem);
+  --foot: 1.375rem;
+  display: grid;
+  grid-template-columns: var(--arch) minmax(0, 1fr);
+  grid-template-areas:
+    "head head"
+    "ask ask"
+    "photo dials"
+    "photo cord"
+    "work work"
+    "low low";
+  column-gap: 1.1rem;
+}
+.heavy-head {
+  grid-area: head;
+}
+.heavy-ask {
+  grid-area: ask;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin: 0.75rem 0 1.35rem;
+}
+.heavy-photo {
+  grid-area: photo;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  container-type: size;
+  border-radius: calc(var(--arch) / 2) calc(var(--arch) / 2) var(--foot) var(--foot);
+  background: #2a080c;
+}
+.heavy-middle {
+  grid-area: photo;
+  align-self: center;
+  width: 1px;
+  height: 1px;
+}
+/*
+  The whole picture, covering the arch, so the lamps keep their place at every size. It is mirrored: the
+  belt then comes in from the right, where the cord brings the slips.
+*/
+.heavy-scene {
+  --w: max(100cqw, 100cqh * 1000 / 1246);
+  position: absolute;
+  bottom: 0;
+  left: calc((100cqw - var(--w)) * 0.06);
+  width: var(--w);
+  aspect-ratio: 1000 / 1246;
+  scale: -1 1;
+}
+.dark .heavy-photo img {
+  filter: brightness(0.92);
+}
+/* the four lamps answer every slip that comes in */
+.heavy-glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0.12;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(circle at 76.3% 18.5%, #ffe2a6, rgb(255 180 80 / 0.5) 3%, transparent 13%),
+    radial-gradient(circle at 76.3% 26.4%, #ffe2a6, rgb(255 180 80 / 0.5) 3%, transparent 13%),
+    radial-gradient(circle at 76.3% 50%, #ffe2a6, rgb(255 180 80 / 0.5) 3%, transparent 13%),
+    radial-gradient(circle at 76.3% 66%, #ffe2a6, rgb(255 180 80 / 0.5) 3%, transparent 13%);
+}
+
+.heavy-dials {
+  grid-area: dials;
+  display: grid;
+  gap: 0.9rem;
+}
+.heavy-one {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr);
+  gap: 0.8rem;
+  align-items: start;
+}
+.heavy-dial {
+  width: 100%;
+  overflow: visible;
+}
+.heavy-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.75;
+}
+.heavy-tick {
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+.heavy-tick[data-main] {
+  stroke-width: 1.75;
+  opacity: 0.9;
+}
+/* a stroke as thick as the radius is a filled slice; ten seconds go once round */
+.heavy-fill {
+  fill: none;
+  stroke: var(--saffron);
+  stroke-width: 58;
+  stroke-dasharray: 100 100;
+  opacity: 0.42;
+  transform: rotate(-90deg);
+  transform-origin: 80px 80px;
+}
+.heavy-hand {
+  stroke: var(--ink);
+  stroke-width: 2.75;
+  stroke-linecap: round;
+  transform-origin: 80px 80px;
+}
+.heavy-pin {
+  fill: var(--ink);
+}
+.heavy-dial[data-hand="a"] .heavy-fill {
+  stroke-dashoffset: calc(100 - var(--a) * 10);
+}
+.heavy-dial[data-hand="b"] .heavy-fill {
+  stroke-dashoffset: calc(100 - var(--b) * 10);
+}
+.heavy-dial[data-hand="a"] .heavy-hand {
+  transform: rotate(calc(var(--a) * 36deg));
+}
+.heavy-dial[data-hand="b"] .heavy-hand {
+  transform: rotate(calc(var(--b) * 36deg));
+}
+.heavy-label {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+.heavy-big {
+  font-size: 2rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.heavy-note {
+  min-height: 2.3em;
+  font-size: 1.3rem;
+  line-height: 1.05;
+  animation: heavy-write 0.6s var(--out);
+}
+.heavy-one:first-child .heavy-note {
+  color: var(--accent);
+}
+@keyframes heavy-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -4% 0 0);
+  }
+}
+
+/* the queue is a cord that sags with its load; everything on it is placed in percent of this box */
+.heavy-cord {
+  grid-area: cord;
+  position: relative;
+  z-index: 1;
+  height: 6.6rem;
+  margin: 0.4rem 0 0 -2.6rem;
+  container-type: size;
+}
+.heavy-cord > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.heavy-cord > svg path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.75;
+  vector-effect: non-scaling-stroke;
+}
+.heavy-hook {
+  position: absolute;
+  top: 9%;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  translate: 50% -50%;
+  border: 1.75px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.heavy-slip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1rem;
+  /* hangs from its peg */
+  transform: translate3d(calc(var(--u) * 1cqw - 50%), calc(var(--v) * 1cqh - 14%), 0) rotate(var(--r));
+  transform-origin: 50% 14%;
+  will-change: transform;
+}
+.heavy-slip svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.heavy-slip text {
+  fill: var(--ink);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  display: none;
+}
+.heavy-paper {
+  fill: var(--sheet);
+  stroke: var(--ink);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+.heavy-fold {
+  fill: var(--paper-2);
+  stroke: var(--ink);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+.heavy-lines {
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0.35;
+}
+.heavy-peg {
+  fill: var(--saffron);
+  stroke: var(--ink);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.heavy-work {
+  grid-area: work;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem 2.5rem;
+  margin-top: 1.1rem;
+}
+.heavy-crew-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 1rem;
+}
+.heavy-crew-top strong {
+  font-weight: 600;
+}
+.heavy-hint {
+  flex: none;
+  font-size: 1.4rem;
+}
+.heavy-lamps {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin-top: 0.4rem;
+  border-top: 1.75px solid var(--ink);
+}
+.heavy-lamps span {
+  display: flex;
+  justify-content: center;
+}
+.heavy-lamps svg {
+  width: min(1.75rem, 92%);
+  overflow: visible;
+}
+.heavy-wire,
+.heavy-shade {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition: opacity 0.4s;
+}
+.heavy-shade {
+  fill: var(--paper);
+}
+.heavy-beam {
+  fill: var(--saffron);
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.heavy-lamps [data-state="lit"] .heavy-beam {
+  opacity: 0.5;
+}
+.heavy-lamps [data-state="lit"] .heavy-shade {
+  fill: var(--saffron);
+}
+.heavy-lamps [data-state="off"] :is(.heavy-wire, .heavy-shade) {
+  opacity: 0.24;
+}
+.heavy-crew input {
+  --thumb: 1.75rem;
+  display: block;
+  /* the middle of the thumb stops exactly under the middle of each lamp */
+  width: calc(100% * 11 / 12 + var(--thumb));
+  height: 2.75rem;
+  margin: -0.35rem 0 0 calc(100% / 24 - var(--thumb) / 2);
+  appearance: none;
+  background: linear-gradient(90deg, var(--accent) calc(var(--p) * 100%), color-mix(in srgb, var(--ink) 25%, transparent) 0) center / calc(100% - var(--thumb)) 2px no-repeat;
+  touch-action: pan-y;
+}
+.heavy-crew input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0 26%, var(--sheet) 30%);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 24%, transparent), 0 9px 14px -8px rgb(22 17 18 / 0.45);
+  transition: scale 0.25s var(--out), translate 0.25s var(--out), box-shadow 0.25s var(--out);
+}
+@media (hover: hover) {
+  .heavy-crew input:hover::-webkit-slider-thumb {
+    border-color: var(--accent);
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--ink) 24%, transparent), 0 14px 18px -8px rgb(22 17 18 / 0.45);
+    translate: 0 -2px;
+  }
+}
+.heavy-crew input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0 26%, var(--sheet) 30%);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.heavy-crew input:focus-visible {
+  outline: none;
+}
+.heavy-crew input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.heavy-crew input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.heavy-crew input:active::-webkit-slider-thumb {
+  box-shadow: none;
+  translate: 0 1px;
+}
+.heavy-result {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.heavy-result .heavy-big span:first-child {
+  display: inline-block;
+  min-width: 2.1em;
+}
+.heavy-why {
+  min-height: 4.2em; /* the longest reason takes three lines on a phone */
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.heavy-low {
+  grid-area: low;
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+}
+.heavy-low > * {
+  min-width: 0;
+}
+/* three exchanges on one strip of paper, torn along the dots */
+.heavy-talk {
+  display: grid;
+  align-self: start;
+  border-radius: 6px;
+  background: var(--sheet);
+  box-shadow: 0 18px 40px -28px rgb(22 17 18 / 0.35);
+}
+.heavy-talk pre {
+  padding: 0.7rem 1rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+/* on phones the three exchanges stand under each other, each with its answer on the same line */
+.heavy-talk code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.heavy-talk code > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+.heavy-talk pre + pre {
+  border-top: 2px dotted color-mix(in srgb, var(--ink) 32%, transparent);
+}
+.heavy-talk span,
+.heavy-talk b {
+  display: block;
+  font-weight: 400;
+}
+.heavy-talk span:first-child {
+  font-weight: 500;
+}
+.heavy-talk b {
+  color: var(--accent);
+}
+.heavy-rules {
+  display: grid;
+  gap: 0.5rem 2rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+@media (min-width: 640px) {
+  .heavy-talk {
+    display: flex;
+  }
+  .heavy-talk pre {
+    flex: 1 0 auto;
+    padding: 1rem 1.25rem;
+  }
+  .heavy-talk code {
+    display: block;
+  }
+  .heavy-talk pre + pre {
+    border-top: 0;
+    border-left: 2px dotted color-mix(in srgb, var(--ink) 32%, transparent);
+  }
+  .heavy-dials {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .heavy-one {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+  .heavy-photo {
+    min-height: 19rem;
+  }
+  .heavy-cord {
+    align-self: end;
+    height: 8rem;
+  }
+  .heavy-work {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+  }
+  .heavy-result {
+    display: block;
+    align-self: end;
+    padding-bottom: 0.6rem;
+  }
+  .heavy-big {
+    font-size: 2.6rem;
+  }
+  .heavy-why {
+    grid-column: 1 / -1;
+    min-height: 1.4em;
+  }
+  .heavy-rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .heavy-slip {
+    width: 2.1rem;
+  }
+  .heavy-slip text {
+    display: block;
+    font-size: 13.5px;
+  }
+}
+@media (min-width: 1024px) {
+  .heavy {
+    --arch: 27.3rem;
+    --foot: 1.75rem;
+    grid-template-areas:
+      "photo head"
+      "photo ask"
+      "photo dials"
+      "photo cord"
+      "photo work"
+      "low low";
+    grid-template-rows: auto auto auto 1fr auto auto;
+    column-gap: 3rem;
+  }
+  .heavy-ask {
+    margin: 0.35rem 0 1.5rem;
+  }
+  .heavy-one {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 1.1rem;
+    align-items: center;
+  }
+  .heavy-note {
+    min-height: 1.1em;
+  }
+  .heavy-cord {
+    height: 8.4rem;
+    margin: 0 0 0 -5rem;
+  }
+  .heavy-low {
+    grid-template-columns: minmax(0, 46.5rem) minmax(0, 1fr);
+    gap: 2.5rem;
+    margin-top: 2rem;
+    align-items: center;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .heavy {
+    --arch: 19rem;
+  }
+  .heavy-why {
+    min-height: 2.8em; /* the longest reason takes two lines here */
+  }
+  .heavy-low {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
+@media (min-width: 1280px) {
+  .heavy-one {
+    grid-template-columns: 8rem minmax(0, 1fr);
+  }
+  .heavy-big {
+    font-size: 3rem;
+  }
+}
+
+/* entrance: the arch grows from its foot, the dials and the cord are drawn, then the lamps are hung */
+.heavy [data-arrive="wait"] .think-rise {
+  animation: none;
+}
+.heavy-photo {
+  --round: calc(var(--arch) / 2) calc(var(--arch) / 2) var(--foot) var(--foot);
+}
+.heavy-middle[data-arrive="wait"] + .heavy-photo {
+  clip-path: inset(100% 0 0 0 round var(--round));
+}
+.heavy-middle[data-arrive="go"] + .heavy-photo {
+  --from: inset(100% 0 0 0 round var(--round));
+  animation: think-open 1.3s cubic-bezier(0.19, 1, 0.22, 1) 0.05s backwards;
+}
+.heavy-middle[data-arrive="go"] + .heavy-photo img {
+  animation: heavy-settle 1.7s cubic-bezier(0.19, 1, 0.22, 1) backwards;
+}
+.heavy-dials[data-arrive="wait"] .heavy-dial {
+  opacity: 0;
+}
+.heavy-dials[data-arrive="go"] .heavy-ring {
+  stroke-dasharray: 1;
+  transform: rotate(-90deg);
+  transform-origin: 80px 80px;
+  animation: heavy-draw 0.9s var(--move) calc(0.15s + var(--k) * 0.12s) backwards;
+}
+.heavy-dials[data-arrive="go"] :is(.heavy-tick, .heavy-fill, .heavy-hand, .heavy-pin) {
+  animation: heavy-in 0.6s ease calc(0.6s + var(--k) * 0.12s) backwards;
+}
+/* the cord is stretched from the hook to the machines; its slips come in by themselves */
+.heavy-cord[data-arrive="wait"] {
+  opacity: 0;
+}
+.heavy-cord[data-arrive="go"] > svg {
+  animation: heavy-stretch 0.9s cubic-bezier(0.19, 1, 0.22, 1) backwards;
+}
+.heavy-cord[data-arrive="go"] .heavy-hook {
+  animation: heavy-drop 0.6s var(--out) backwards;
+}
+.heavy-work[data-arrive="wait"] :is(.heavy-lamps, .heavy-crew input) {
+  opacity: 0;
+}
+.heavy-work[data-arrive="go"] .heavy-lamps {
+  animation: heavy-wire 1s cubic-bezier(0.19, 1, 0.22, 1) 0.1s backwards;
+}
+.heavy-work[data-arrive="go"] .heavy-lamps svg {
+  animation: heavy-hang 0.8s var(--out) calc(0.25s + var(--k) * 0.04s) backwards;
+}
+.heavy-work[data-arrive="go"] .heavy-crew input {
+  animation: heavy-in 0.7s ease 0.5s backwards;
+}
+.heavy-low[data-arrive="wait"] .heavy-talk {
+  clip-path: inset(0 0 100% 0 round 6px);
+}
+/* unfolds like .think-open, but its end leaves room for the shadow */
+.heavy-low[data-arrive="go"] .heavy-talk {
+  animation: heavy-unfold 1.3s cubic-bezier(0.19, 1, 0.22, 1) 0.1s backwards;
+}
+@media (min-width: 640px) {
+  .heavy-low {
+    --talk: inset(0 100% 0 0 round 6px);
+  }
+  .heavy-low[data-arrive="wait"] .heavy-talk {
+    clip-path: var(--talk);
+  }
+}
+@keyframes heavy-unfold {
+  from {
+    clip-path: var(--talk, inset(0 0 100% 0 round 6px));
+  }
+  to {
+    clip-path: inset(0 -3rem -4rem -3rem round 6px);
+  }
+}
+@keyframes heavy-settle {
+  from {
+    scale: 1.12;
+  }
+}
+@keyframes heavy-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes heavy-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes heavy-stretch {
+  from {
+    clip-path: inset(-40% 0 -40% 100%);
+  }
+  to {
+    clip-path: inset(-40% 0 -40% 0);
+  }
+}
+@keyframes heavy-drop {
+  from {
+    scale: 0;
+  }
+}
+@keyframes heavy-wire {
+  from {
+    clip-path: inset(-2px 100% -1rem 0);
+  }
+  to {
+    clip-path: inset(-2px 0 -1rem 0);
+  }
+}
+@keyframes heavy-hang {
+  from {
+    opacity: 0;
+    translate: 0 -0.6rem;
+  }
+}

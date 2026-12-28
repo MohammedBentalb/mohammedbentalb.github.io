@@ -1,0 +1,486 @@
+/* ---------- S8 memory: a paper roll across the whole browser ---------- */
+.memory {
+  --cell: 112px;
+  --roll: 9.75rem;
+  --lens: 15rem;
+  scroll-margin-top: 6.5rem;
+}
+.think-section.memory-top {
+  padding-bottom: 0;
+}
+.think-section.memory-low {
+  padding-top: 0;
+}
+.memory-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+  margin-top: 0.75rem;
+}
+.memory-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.memory-switch .think-choice {
+  flex: none;
+}
+.memory-hint {
+  white-space: nowrap;
+  font-size: 1.45rem;
+}
+
+.memory-roll {
+  position: relative;
+  height: calc(var(--lens) + 5.5rem);
+  overflow: hidden;
+}
+.memory-paper,
+.memory-glass {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 1.5rem;
+}
+.memory-paper {
+  height: var(--roll);
+  margin-bottom: calc((var(--lens) - var(--roll)) / 2);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, var(--paper) 0 3px, transparent 3.6px) 0 4px / 26px 14px repeat-x,
+    radial-gradient(circle at 50% 50%, var(--paper) 0 3px, transparent 3.6px) 0 calc(100% - 4px) / 26px 14px repeat-x,
+    var(--paper-2);
+}
+/* the paper bends away at both ends, and lies a little above the page */
+.memory-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(22 17 18 / 0.2), transparent 11%, transparent 89%, rgb(22 17 18 / 0.2));
+}
+.dark .memory-paper::after {
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.6), transparent 12%, transparent 88%, rgb(0 0 0 / 0.6));
+}
+.memory-strip {
+  display: flex;
+  height: var(--roll);
+  align-items: center;
+  /* a cell starts half its width left of the centre, so the glass opens on one whole row */
+  margin-left: calc(50% - var(--cell) * 18.5);
+  will-change: transform;
+}
+.memory-cell {
+  flex: none;
+  width: var(--cell);
+  height: calc(var(--roll) - 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 0.95rem;
+  border-left: 1px dashed color-mix(in srgb, var(--ink) 24%, transparent);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.memory-paper .memory-strip {
+  color: var(--ink-soft);
+  opacity: 0.72;
+  transition: opacity 0.7s;
+}
+.memory[data-mode="all"] .memory-paper .memory-strip {
+  opacity: 0.22;
+}
+.memory-glass {
+  height: var(--lens);
+  clip-path: circle(calc(var(--lens) / 2 - 1px) at 50% 50%);
+  background: var(--sheet);
+}
+.memory-zoom {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  transform: scale(1.28);
+}
+.memory-zoom .memory-strip {
+  flex: none;
+  width: 100%;
+}
+.memory-zoom .memory-cell:first-child,
+.memory-zoom .memory-cell {
+  font-weight: 500;
+}
+.memory-rim {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  width: var(--lens);
+  height: var(--lens);
+  translate: -50% 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 5px var(--sheet),
+    inset 0 0 0 6px color-mix(in srgb, var(--ink) 26%, transparent),
+    0 18px 40px -22px rgb(22 17 18 / 0.5);
+}
+
+/* the pile: thirty sheets seen from the side */
+.memory-pile {
+  position: absolute;
+  bottom: 2.6rem;
+  left: 50%;
+  width: 11.5rem;
+  height: 18rem;
+  translate: -50% 0;
+  rotate: 0deg;
+  transform-origin: 50% 100%;
+  transition: rotate 0.9s var(--out);
+}
+.memory[data-mode="all"] .memory-pile {
+  rotate: 2.4deg;
+  transition: rotate 1.2s var(--out) 1.5s;
+}
+.memory-pile span {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--i) * 9px);
+  height: 10px;
+  border: 1.25px solid color-mix(in srgb, var(--ink) 82%, transparent);
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--paper-2), var(--sheet) 22% 78%, var(--paper-2));
+  opacity: 0;
+  transform: translate(var(--from), -30px) rotate(0deg);
+  transition:
+    transform 0.6s cubic-bezier(0.5, 0, 0.75, 0.3) calc((29 - var(--i)) * 9ms),
+    opacity 0.3s linear calc(0.2s + (29 - var(--i)) * 9ms);
+}
+.memory[data-mode="all"] .memory-pile span {
+  opacity: 1;
+  transform: translate(var(--x), 0) rotate(var(--r));
+  transition:
+    transform 0.62s var(--out) calc(var(--i) * 46ms),
+    opacity 0.25s linear calc(var(--i) * 46ms);
+}
+
+.memory-low {
+  display: grid;
+  gap: 1.5rem;
+}
+.memory-low > * {
+  min-width: 0;
+}
+.memory-held > p:first-child {
+  display: grid;
+  gap: 0.15rem;
+}
+.memory-number {
+  font-size: clamp(3.2rem, 5vw, 4.5rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.memory-count {
+  font-size: 0.95rem;
+}
+.memory-note {
+  margin-top: 0.35rem;
+  color: var(--accent);
+  font-size: 1.6rem;
+}
+.memory-small {
+  margin-top: 0.6rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+.memory-code {
+  display: grid;
+  align-self: start;
+  padding: 1.35rem 1.5rem;
+  border-radius: 6px;
+  background: var(--sheet);
+  box-shadow: 0 18px 40px -28px rgb(22 17 18 / 0.35);
+}
+.memory-code pre {
+  grid-area: 1 / 1;
+  min-width: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8rem;
+  line-height: 1.75;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+.memory-code pre[data-shown="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s 0.2s;
+}
+.memory-code code > span {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.memory-comment {
+  color: var(--ink-soft);
+}
+.memory-code mark {
+  display: inline-block;
+  text-indent: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 500;
+}
+.memory-rules {
+  display: grid;
+  align-content: start;
+  gap: 0.7rem;
+  font-size: 1rem;
+  line-height: 1.42;
+}
+
+@media (max-width: 767px) {
+  .memory {
+    --roll: 8.25rem;
+    --lens: 11.75rem;
+    --cell: 112px;
+  }
+  .memory-roll {
+    height: calc(var(--lens) + 3.6rem);
+  }
+  .memory-paper,
+  .memory-glass,
+  .memory-rim {
+    bottom: 1rem;
+  }
+  .memory-zoom {
+    transform: scale(1.06);
+  }
+  .memory-pile {
+    bottom: 1.7rem;
+    width: 9rem;
+  }
+  .memory-pile span {
+    bottom: calc(var(--i) * 7px);
+    height: 8px;
+  }
+  .memory-code {
+    padding: 1rem 1.1rem;
+  }
+  .memory-code pre {
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+  .memory-code code > span {
+    padding-left: 1em;
+    text-indent: -1em;
+  }
+}
+@media (min-width: 768px) {
+  .memory-low {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 2.5rem;
+  }
+  .memory-rules {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+@media (min-width: 1200px) {
+  .memory-low {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 29.5rem) minmax(0, 1fr);
+    gap: 3rem;
+    margin-top: 0.5rem;
+  }
+  .memory-rules {
+    grid-column: auto;
+    grid-template-columns: none;
+    gap: 0.85rem;
+  }
+}
+
+/* entrance: the roll is unrolled from the right, the glass is put down on it, and the sheet of code unfolds */
+.memory [data-arrive="wait"] .think-rise {
+  animation: none;
+}
+.memory-paper {
+  --round: 0px;
+  --from: inset(0 0 0 100% round 0px);
+  --d: 0.1s;
+}
+.memory [data-arrive="wait"] .memory-paper {
+  animation: none;
+}
+.memory-roll[data-arrive="wait"] :is(.memory-rim, .memory-glass, .memory-pile) {
+  opacity: 0;
+}
+.memory-roll[data-arrive="go"] .memory-glass {
+  animation: memory-open 0.9s var(--out) 0.65s backwards;
+}
+.memory-roll[data-arrive="go"] .memory-rim {
+  animation: memory-put 0.9s var(--out) 0.65s backwards;
+}
+.memory-low[data-arrive="wait"] .memory-code {
+  clip-path: inset(0 0 100% 0 round 6px);
+}
+/* unfolds like .think-open, but its end leaves room for the shadow */
+.memory-low[data-arrive="go"] .memory-code {
+  animation: memory-unfold 1.3s cubic-bezier(0.19, 1, 0.22, 1) 0.2s backwards;
+}
+.memory-low[data-arrive="wait"] .memory-code pre {
+  opacity: 0;
+}
+.memory-low[data-arrive="go"] .memory-code pre[data-shown="true"] {
+  animation: memory-in 0.7s var(--out) 0.45s backwards;
+}
+@keyframes memory-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes memory-unfold {
+  from {
+    clip-path: inset(0 0 100% 0 round 6px);
+  }
+  to {
+    clip-path: inset(0 -3rem -4rem -3rem round 6px);
+  }
+}
+@keyframes memory-open {
+  from {
+    opacity: 0;
+    clip-path: circle(calc(var(--lens) * 0.4) at 50% 50%);
+  }
+}
+@keyframes memory-put {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .memory-pile,
+  .memory-pile span {
+    transition: none !important;
+  }
+}
+
+/* the server speaks: it comes in quietly, the server tips over, and only its fall shakes the note, once */
+.server-toast {
+  gap: 0.75rem !important;
+  padding: 0.8rem 0.9rem 0.8rem 1rem !important;
+  align-items: center;
+}
+.server-toast [data-icon] {
+  width: 1.75rem !important;
+  height: 1.75rem !important;
+  margin: 0 !important;
+}
+/* one slim line of title and one of text, so the angry one is no taller than the calm one */
+.server-toast [data-title],
+.server-toast [data-description] {
+  white-space: nowrap;
+}
+.server-toast [data-title] {
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+.server-toast [data-description] {
+  color: rgb(248 240 228 / 0.86) !important;
+}
+.server-toast [data-button] {
+  height: 2.1rem !important;
+  padding-inline: 0.85rem !important;
+  border-radius: 999px !important;
+  background: #f8f0e4 !important;
+  color: #161112 !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+}
+.server-toast [data-button]:focus-visible {
+  box-shadow: none !important;
+  outline: 2px solid #f8f0e4;
+  outline-offset: 3px;
+}
+.server-icon {
+  width: 1.75rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.server-icon g {
+  transform-box: view-box;
+  transform-origin: 20px 25.5px;
+}
+.server-icon[data-down="true"] g {
+  rotate: 74deg;
+  translate: -7px 0;
+  scale: 0.86;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .server-toast-angry {
+    animation: server-shake 0.62s linear 1.2s; /* the moment the server hits the ground */
+  }
+  .server-toast-angry .server-icon g {
+    animation: server-fall 0.6s cubic-bezier(0.6, 0, 0.9, 0.5) 0.6s backwards;
+  }
+  .memory[data-mode="all"] .memory-pile {
+    animation: server-thud 0.5s ease-out 1.9s;
+  }
+}
+/* on its own properties, so it adds to where the toast stands */
+@keyframes server-shake {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  12% {
+    translate: -9px 0;
+    rotate: -1.1deg;
+  }
+  26% {
+    translate: 9px 1px;
+    rotate: 1.1deg;
+  }
+  40% {
+    translate: -7px 0;
+    rotate: -0.8deg;
+  }
+  54% {
+    translate: 7px -1px;
+    rotate: 0.8deg;
+  }
+  68% {
+    translate: -4px 0;
+    rotate: -0.4deg;
+  }
+  82% {
+    translate: 3px 0;
+    rotate: 0.3deg;
+  }
+}
+@keyframes server-fall {
+  from {
+    rotate: 0deg;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes server-thud {
+  25% {
+    scale: 1.03 0.95;
+  }
+  55% {
+    scale: 0.99 1.015;
+  }
+}
