@@ -1,6 +1,7 @@
 /* Every global style, in order: a later file may refine an earlier one, so keep the order. */
 @import "tailwindcss";
 @import "./styles/theme.css";
+@import "./styles/hints.css";
 @import "./styles/code-and-scrollbars.css";
 @import "./styles/links-and-notes.css";
 @import "./styles/textures.css";
