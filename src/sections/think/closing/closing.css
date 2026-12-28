@@ -1,0 +1,245 @@
+/* ---------- the trade-offs, and the balance ---------- */
+.closing-body {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+.closing-pair {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.75rem;
+  padding-block: 0.55rem;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+.closing-pair > :first-child {
+  grid-column: 1 / -1;
+}
+.closing-take {
+  font-weight: 500;
+}
+.closing-pay {
+  color: var(--ink-soft);
+}
+.closing-head {
+  padding-top: 0;
+  font-size: 1.45rem;
+  line-height: 1.1;
+  color: var(--ink-soft);
+}
+.closing-wave {
+  width: 2.5rem;
+  height: auto;
+  overflow: visible;
+  transition: rotate 0.5s var(--out);
+}
+.closing-wave path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+@media (hover: hover) {
+  .closing-pair:hover .closing-wave {
+    rotate: 6deg;
+  }
+}
+.closing-balance-box {
+  display: flex;
+  justify-content: center;
+}
+.closing-balance {
+  width: 15rem;
+  height: auto;
+  overflow: visible;
+}
+.closing-balance path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.closing-balance .closing-weights {
+  fill: var(--sheet);
+}
+.closing-dot {
+  fill: var(--accent);
+}
+.closing-pivot {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+/* the beam turns on its pivot; each pan turns back by the same angle, so it always hangs straight */
+.closing-beam {
+  --tilt: 0deg;
+  transform-origin: 160px 44px;
+  rotate: var(--tilt);
+  transition: rotate 1.1s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+.closing-pan {
+  transform-origin: var(--x) 58px;
+  rotate: calc(var(--tilt) * -1);
+  transition: rotate 1.1s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+@media (hover: hover) {
+  .closing-body:has(li:nth-child(odd):hover) .closing-beam {
+    --tilt: -4deg;
+  }
+  .closing-body:has(li:nth-child(even):hover) .closing-beam {
+    --tilt: 4deg;
+  }
+}
+.closing-end {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  margin-top: 2.25rem;
+}
+.closing-end p {
+  font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@media (min-width: 640px) {
+  .closing-pair {
+    grid-template-columns: minmax(0, 1.05fr) 4rem minmax(0, 1fr);
+    column-gap: 1.75rem;
+    min-height: 3.5rem;
+    padding-block: 0.25rem;
+    font-size: clamp(1.125rem, 1.8vw, 1.75rem);
+    letter-spacing: -0.01em;
+  }
+  .closing-pair > :first-child {
+    grid-column: auto;
+  }
+  .closing-head {
+    min-height: 2.5rem;
+    font-size: 1.625rem;
+    letter-spacing: 0;
+  }
+  .closing-wave {
+    width: 4rem;
+  }
+  .closing-balance {
+    width: 18rem;
+  }
+}
+@media (min-width: 1024px) {
+  .closing-body {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: center;
+    gap: 5rem;
+    margin-top: 1.75rem;
+  }
+  .closing-pair {
+    grid-template-columns: 22.5rem 4rem minmax(0, 1fr);
+    column-gap: 2.25rem;
+  }
+  .closing-balance {
+    width: 20rem;
+  }
+  .closing-end {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: center;
+    column-gap: 5rem;
+    margin-top: 3.25rem;
+  }
+  .closing-end a {
+    justify-self: center;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .closing-pair {
+    grid-template-columns: 15rem 3rem minmax(0, 1fr);
+    column-gap: 1.25rem;
+  }
+  .closing-wave {
+    width: 3rem;
+  }
+  .closing-body,
+  .closing-end {
+    column-gap: 2.5rem;
+  }
+}
+
+/* The balance is drawn, the dot and its price drop on, and the beam swings until it is level. */
+[data-arrive="wait"] .closing-wave path,
+.closing-balance-box[data-arrive="wait"] .closing-balance {
+  opacity: 0;
+}
+[data-arrive="go"] .closing-wave path {
+  stroke-dasharray: 1;
+  animation: closing-draw 0.7s var(--move) calc(0.75s + var(--i) * 0.1s + var(--lag, 0s)) backwards;
+}
+.closing-balance-box[data-arrive="go"] path {
+  stroke-dasharray: 1;
+  animation: closing-draw 1s var(--move) 0.15s backwards;
+}
+.closing-balance-box[data-arrive="go"] .closing-weights {
+  animation-duration: 0.6s;
+  animation-delay: 1.35s;
+}
+.closing-balance-box[data-arrive="go"] .closing-dot {
+  animation: closing-drop 0.45s cubic-bezier(0.6, 0, 0.9, 0.6) 0.75s backwards;
+}
+.closing-balance-box[data-arrive="go"] .closing-beam {
+  animation: closing-swing 3.4s ease-in-out 1.15s;
+}
+.closing-balance-box[data-arrive="go"] .closing-pan {
+  animation: closing-swing-back 3.4s ease-in-out 1.15s;
+}
+@keyframes closing-draw {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  4% {
+    opacity: 1;
+  }
+}
+@keyframes closing-drop {
+  from {
+    opacity: 0;
+    translate: 0 -5rem;
+  }
+}
+@keyframes closing-swing {
+  12% {
+    rotate: -10deg;
+  }
+  32% {
+    rotate: 7deg;
+  }
+  52% {
+    rotate: -4deg;
+  }
+  70% {
+    rotate: 2deg;
+  }
+  86% {
+    rotate: -0.8deg;
+  }
+}
+@keyframes closing-swing-back {
+  12% {
+    rotate: 10deg;
+  }
+  32% {
+    rotate: -7deg;
+  }
+  52% {
+    rotate: 4deg;
+  }
+  70% {
+    rotate: -2deg;
+  }
+  86% {
+    rotate: 0.8deg;
+  }
+}

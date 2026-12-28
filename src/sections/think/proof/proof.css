@@ -1,0 +1,457 @@
+/* ---------- the proof page: code on paper, corrected by hand ---------- */
+#quality .think-lead {
+  text-wrap: balance;
+}
+.proof-stage {
+  --pen: 0.15s; /* time between two notes */
+  position: relative;
+  max-width: 45rem;
+  margin: 1.75rem auto 0;
+}
+.proof-sheet {
+  padding: 1.25rem 0.6rem 1.5rem;
+  margin-inline: -0.5rem;
+  border-radius: 6px;
+  background: var(--sheet) url("../../../assets/paper-light.webp") 0 0 / 160px;
+  box-shadow: 0 1px 1px rgb(22 17 18 / 0.07), 0 18px 40px -28px rgb(22 17 18 / 0.35);
+}
+.dark .proof-sheet {
+  background-image: url("../../../assets/paper-dark.webp");
+  box-shadow: 0 0 0 1px rgb(228 219 208 / 0.05), 0 18px 40px -28px rgb(0 0 0 / 0.8);
+}
+
+.proof-what {
+  margin-bottom: 0.7rem;
+  padding-inline: 0.45rem;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.proof-code {
+  margin: 0;
+  padding-left: 1.35rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  line-height: calc(5 / 3);
+  letter-spacing: -0.045em;
+  white-space: pre-wrap;
+}
+.proof-row {
+  position: relative;
+  display: block;
+  padding-left: 3ch;
+  text-indent: -3ch;
+  transition: opacity 0.3s;
+}
+.proof-row > * {
+  text-indent: 0;
+}
+.proof-row b {
+  color: var(--accent);
+  font-weight: 650;
+}
+/* three inks of the site: oxblood for the language, brass for types and text, full ink for what is called */
+.proof-code {
+  --brass: #72541b;
+}
+.dark .proof-code {
+  --brass: var(--saffron);
+}
+.proof-type {
+  color: var(--brass);
+  font-weight: 500;
+}
+.proof-text {
+  color: var(--brass);
+}
+.proof-call {
+  font-weight: 650;
+}
+.proof-sign {
+  color: var(--ink-soft);
+}
+/* two spaces take the room of one on a phone, so nearly every line keeps its shape */
+.proof-indent {
+  letter-spacing: -0.345em;
+}
+.proof-mark {
+  position: relative;
+  display: inline-block;
+}
+.proof-mark svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.proof-guard {
+  position: absolute;
+  left: -0.18em;
+  top: 0;
+  width: 0.6em;
+  height: calc(5em / 3);
+}
+.proof-mark path,
+.proof-curves path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.proof-number {
+  position: absolute;
+  left: -1.3rem;
+  top: 0;
+  width: 1rem;
+  font-family: var(--font-hand), cursive;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--accent);
+}
+.proof-number::before {
+  content: attr(data-n);
+}
+
+.proof-notes {
+  display: grid;
+  margin-top: 0.35rem;
+  color: var(--accent);
+}
+.proof-note button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding-left: 0.05rem;
+  text-align: left;
+}
+.proof-words {
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+.proof-key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  font-family: var(--font-hand), cursive;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+@media (hover: hover) {
+  .proof-note button:hover .proof-key:not([data-on="true"]) {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 4px 0 var(--lip), 0 14px 20px -10px rgb(22 17 18 / 0.36);
+    translate: 0 -2px;
+  }
+}
+.proof-note button:active .proof-key {
+  box-shadow: 0 0 0 var(--lip);
+  translate: 0 2px;
+}
+.proof-note,
+.proof-curves path {
+  transition: opacity 0.3s;
+}
+.proof-stage[data-focus] :is(.proof-row, .proof-note, .proof-curves path):not([data-lit]) {
+  opacity: 0.35;
+}
+
+.proof-checks {
+  margin-top: 0.75rem;
+  padding-inline: 0.45rem;
+}
+.proof-checks h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.proof-checks ul {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.proof-checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+.proof-checks svg {
+  flex: none;
+  width: 1.4375rem;
+  height: 1.25rem;
+  overflow: visible;
+}
+.proof-checks path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.proof-box {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  opacity: 0.75;
+}
+.proof-tick {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.proof-curves {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .proof-stage {
+    margin-top: 2.5rem;
+  }
+  .proof-sheet {
+    margin-inline: 0;
+    padding: 2.5rem 2.5rem 2.25rem;
+  }
+  .proof-checks li {
+    white-space: nowrap;
+  }
+  .proof-code {
+    width: 441px;
+    margin-inline: auto;
+    padding-left: 0;
+    font-size: 15px;
+    letter-spacing: 0;
+    white-space: pre;
+  }
+  .proof-row {
+    padding-left: 0;
+    text-indent: 0;
+  }
+  .proof-indent {
+    letter-spacing: 0;
+  }
+  .proof-number {
+    left: -2.4rem;
+    font-size: 1.5rem;
+    line-height: 25px;
+  }
+  .proof-notes {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    margin-top: 1.75rem;
+  }
+  .proof-note button {
+    min-height: 2.75rem;
+  }
+  .proof-checks {
+    margin-top: 1.75rem;
+    padding-inline: 0;
+  }
+  .proof-checks ul {
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+    justify-content: space-between;
+    gap: 0.45rem 0.75rem;
+    margin-top: 0.75rem;
+  }
+}
+
+/* the full desk: the sheet in the middle, the notes in the wide margins */
+@media (min-width: 1280px) {
+  .proof-stage {
+    --pen: 0.17s;
+    width: 1200px;
+    max-width: none;
+    margin-top: 1.5rem;
+  }
+  .proof-sheet {
+    width: 680px;
+    margin-inline: auto;
+    padding: 44px 40px 34px;
+  }
+  .proof-what {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    width: 600px;
+    margin: 0;
+    padding: 0;
+    translate: -50% 0;
+  }
+  .proof-code {
+    margin-left: 80px;
+  }
+  .proof-number,
+  .proof-key {
+    display: none;
+  }
+  .proof-notes {
+    margin: 0;
+  }
+  .proof-note {
+    position: absolute;
+    top: var(--y);
+    width: 220px;
+    translate: 0 -50%;
+  }
+  .proof-note[data-side="left"] {
+    left: 0;
+  }
+  .proof-note[data-side="right"] {
+    right: 0;
+  }
+  .proof-note button {
+    min-height: 3.75rem;
+  }
+  .proof-note[data-side="left"] button {
+    justify-content: flex-end;
+    text-align: right;
+  }
+  /* each note is a slip of paper in the margin, with the same lip as every other key */
+  .proof-words {
+    --lip: color-mix(in srgb, var(--ink) 20%, transparent);
+    max-width: 216px;
+    padding: 0.45rem 0.85rem 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+    border-radius: 0.8rem;
+    background: var(--sheet);
+    box-shadow: 0 2px 0 var(--lip), 0 9px 16px -10px rgb(22 17 18 / 0.32);
+    font-size: 1.5rem;
+    line-height: 1.08;
+    text-wrap: balance;
+    transition: translate 0.25s var(--out), box-shadow 0.25s var(--out), background-color 0.35s, border-color 0.35s, color 0.35s;
+  }
+  .dark .proof-words {
+    --lip: rgb(0 0 0 / 0.55);
+    background: #2a2022;
+  }
+  .proof-note button:hover .proof-words {
+    border-color: var(--accent);
+    box-shadow: 0 4px 0 var(--lip), 0 14px 20px -10px rgb(22 17 18 / 0.36);
+    translate: 0 -2px;
+  }
+  .proof-note button .proof-words[data-on="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: inset 0 2px 5px rgb(22 8 10 / 0.3);
+    translate: 0 1px;
+  }
+  .proof-curves {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1200px;
+    height: 500px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .proof-checks {
+    margin-top: 48px;
+  }
+}
+
+/* entrance: the page unfolds from its top edge. Then the pen: first the mark, then the curve, then the words, and the ticks last. */
+.proof-stage[data-arrive="wait"] .proof-sheet {
+  clip-path: inset(0 0 100% 0 round 6px);
+}
+.proof-stage[data-arrive="wait"] :is(.proof-mark path, .proof-curves path, .proof-words, .proof-key, .proof-number),
+.proof-checks[data-arrive="wait"] .proof-tick {
+  opacity: 0;
+}
+.proof-stage[data-arrive="go"] .proof-sheet {
+  animation: proof-unfold 1.3s cubic-bezier(0.19, 1, 0.22, 1) 0.1s backwards;
+}
+.proof-stage[data-arrive="go"] .proof-mark path {
+  stroke-dasharray: 1;
+  animation: proof-pen 0.6s var(--move) calc(0.6s + var(--i) * var(--pen)) backwards;
+}
+.proof-stage[data-arrive="go"] :is(.proof-key, .proof-number) {
+  animation: proof-show 0.3s calc(0.8s + var(--i, 0) * var(--pen)) backwards;
+}
+.proof-stage[data-arrive="go"] .proof-curves path {
+  stroke-dasharray: 1;
+  /* the hand leaves the mark and travels out to the margin */
+  animation: proof-pen-back 0.5s var(--move) calc(0.95s + var(--i) * var(--pen)) backwards;
+}
+.proof-stage[data-arrive="go"] .proof-words {
+  animation: proof-write 0.55s var(--move) calc(0.95s + var(--i) * var(--pen)) backwards;
+}
+.proof-stage[data-arrive="go"] .proof-box {
+  stroke-dasharray: 1;
+  animation: proof-pen 0.5s var(--move) calc(0.7s + var(--i) * 0.07s) backwards;
+}
+.proof-checks[data-arrive="go"] .proof-tick {
+  stroke-dasharray: 1;
+  animation: proof-pen 0.36s cubic-bezier(0.3, 0, 0.2, 1) calc(0.35s + var(--i) * 0.12s) backwards;
+}
+@keyframes proof-unfold {
+  from {
+    clip-path: inset(0 0 100% 0 round 6px);
+  }
+  to {
+    clip-path: inset(0 -30rem -4rem -30rem round 6px); /* leaves room for the shadow and the notes */
+  }
+}
+@keyframes proof-pen {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  2% {
+    opacity: 1;
+  }
+}
+@keyframes proof-pen-back {
+  from {
+    opacity: 0;
+    stroke-dashoffset: -1;
+  }
+  2% {
+    opacity: 1;
+  }
+}
+@keyframes proof-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes proof-write {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
+}
+/* in the margins a note is a slip: it is put down where the curve ends */
+@keyframes proof-slip {
+  from {
+    opacity: 0;
+    translate: 0 0.8rem;
+  }
+}
+@media (min-width: 1280px) {
+  .proof-stage[data-arrive="go"] .proof-words {
+    animation-name: proof-slip;
+    animation-timing-function: var(--out);
+    animation-delay: calc(1.2s + var(--i) * var(--pen));
+  }
+}
+/* here the whole page fits on the screen, so the ticks follow the last note without waiting for a scroll */
+@media (min-width: 1280px) {
+  .proof-stage[data-arrive="go"] .proof-checks .proof-tick {
+    opacity: 1;
+    stroke-dasharray: 1;
+    animation: proof-pen 0.36s cubic-bezier(0.3, 0, 0.2, 1) calc(1.7s + var(--i) * 0.1s) backwards;
+  }
+}
