@@ -1,0 +1,465 @@
+.system {
+  position: relative;
+}
+.system-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1.5rem;
+}
+.system-send button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 1.2rem 0 1rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.system-send button svg {
+  width: 0.7rem;
+  fill: var(--accent);
+  transition: fill 0.35s;
+}
+.system-send button[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+/*
+  A request nobody has sent yet glows a little round its edge. Two soft lights lie behind the button, coloured
+  from opposite sides; as one fades into the other the light seems to walk round it. Only opacity moves.
+*/
+.system-aurora {
+  --glow: 0.95;
+  --steel: #a0a2a7;
+  --silver: #c4c6ca;
+  --shine: #ffffff;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+}
+.dark .system-aurora {
+  --glow: 0.55;
+  --steel: #8b8e95;
+  --silver: #cfd1d6;
+  --shine: #ffffff;
+}
+.system-aurora::before,
+.system-aurora::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: 999px;
+  background: linear-gradient(100deg, var(--steel), var(--shine) 24% 44%, var(--silver) 66%, var(--steel));
+  filter: blur(6px);
+  opacity: 0.6;
+  transition: visibility 0s, scale 0.5s var(--out);
+  animation: system-aurora 4.8s ease-in-out infinite alternate;
+}
+.system-aurora::after {
+  background: linear-gradient(280deg, var(--silver), var(--steel) 30%, var(--shine) 54% 74%, var(--steel));
+  animation-delay: -4.8s;
+}
+.system-aurora:nth-child(2)::before {
+  animation-delay: -1.6s;
+}
+.system-aurora:nth-child(2)::after {
+  animation-delay: -6.4s;
+}
+.system-aurora:nth-child(3)::before {
+  animation-delay: -3.2s;
+}
+.system-aurora:nth-child(3)::after {
+  animation-delay: -8s;
+}
+@keyframes system-aurora {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: var(--glow);
+  }
+}
+/* the edge itself is silver too, with a white line of light just outside it */
+.system-aurora:not([data-on="true"]) .think-key:not(:hover) {
+  border-color: #b3b5ba;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.85), 0 2px 0 1px var(--lip);
+}
+.dark .system-aurora:not([data-on="true"]) .think-key:not(:hover) {
+  border-color: #8f9299;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 2px 0 1px var(--lip);
+}
+.system-aurora:hover::before,
+.system-aurora:hover::after {
+  scale: 1.03 1.12;
+}
+.system-aurora[data-on="true"]::before,
+.system-aurora[data-on="true"]::after {
+  visibility: hidden;
+  scale: 0.94 0.8;
+}
+@media (prefers-reduced-motion: reduce) {
+  .system-aurora::before,
+  .system-aurora::after {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+.system-send .try-hint {
+  margin-left: 0.4rem;
+}
+.system-window {
+  --from: inset(0 100% 0 0 round 1.75rem);
+  container-type: inline-size;
+  position: relative;
+  overflow: clip; /* not hidden: a focused point must not scroll the picture away */
+  isolation: isolate;
+  height: 25rem;
+  margin-top: 1.1rem;
+  border-radius: 1.75rem;
+  background: #d9ccb8;
+  color: #161112;
+}
+/* the photo keeps its own proportions; on phones it is wider than the window and slides to the chosen point */
+.system-photo {
+  --w: calc(25rem * 2.72);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w);
+  height: 100%;
+  translate: clamp(100cqw - var(--w), 50cqw - var(--w) * var(--px) / 100, 0px) 0;
+  transition: translate 1s cubic-bezier(0.5, 0, 0.15, 1);
+}
+.dark .system-photo > img {
+  filter: brightness(0.74) saturate(1.05);
+}
+.system-light {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.system-bead {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.system-bead[data-on="true"] {
+  opacity: 1;
+}
+.system-bead circle {
+  fill: #8e2433;
+}
+.system-bead circle:first-child {
+  opacity: 0.18;
+}
+.system-bead circle:last-child {
+  stroke: #fbf6ee;
+  stroke-width: 3;
+}
+.system-ripples ellipse,
+.system-rings circle {
+  fill: none;
+  stroke: #8e2433;
+  stroke-width: 1.8;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.system-light [data-on="true"] > :is(ellipse, circle[style]) {
+  animation: system-ripple 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) calc(0.75s + var(--n) * 0.34s);
+}
+@keyframes system-ripple {
+  from {
+    opacity: 0.75;
+    scale: 0.1;
+  }
+  to {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
+/* a point is a small round key with its name on a tag, so it says both "press me" and what it is */
+.system-pin {
+  position: absolute;
+  z-index: 2;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  border-radius: 50%;
+}
+.system-pin::before,
+.system-pin::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+/* a clear ring, not a white disc: what it points at must stay visible through it */
+.system-pin::before {
+  inset: 0.45rem;
+  border: 1.5px solid rgb(255 252 246 / 0.95);
+  background: rgb(251 246 238 / 0.16);
+  box-shadow: 0 0 0 1px rgb(22 17 18 / 0.14), inset 0 0 0 1px rgb(22 17 18 / 0.08);
+  transition: inset 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.35s, border-color 0.35s;
+}
+.system-pin::after {
+  inset: 1.14rem;
+  background: #8e2433;
+  box-shadow: 0 0 0 1.5px rgb(255 252 246 / 0.9);
+}
+.system-pin:hover::before {
+  inset: 0.2rem;
+  background: rgb(251 246 238 / 0.24);
+}
+.system-pin[aria-pressed="true"]::before {
+  inset: 0.2rem;
+  border-color: #8e2433;
+  background: rgb(142 36 51 / 0.12);
+  box-shadow: 0 0 0 1.5px rgb(255 252 246 / 0.85);
+}
+.system-pin:focus-visible {
+  outline: 2px solid #8e2433;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+.system-tag {
+  position: absolute;
+  bottom: calc(100% - 0.25rem);
+  left: 50%;
+  padding: 0.16rem 0.6rem 0.2rem;
+  border-radius: 999px;
+  background: rgb(251 246 238 / 0.92);
+  color: #161112;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  translate: -50% 0;
+  transition: opacity 0.3s;
+}
+/* the bell and the clock stand close together, so their names lean apart */
+.system-pin[data-lean] .system-tag {
+  bottom: calc(100% + 0.4rem); /* clear of the bell and of the clock face */
+}
+.system-pin[data-lean="left"] .system-tag {
+  translate: -80% 0;
+}
+.system-pin[data-lean="right"] .system-tag {
+  translate: -20% 0;
+}
+
+.system-label {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 0.15rem;
+  width: max-content;
+  max-width: 15.5rem;
+  padding: 0.75rem 1.1rem 0.85rem;
+  border-radius: 1.1rem;
+  background: #fbf6ee;
+  box-shadow: 0 18px 34px -16px rgb(22 17 18 / 0.5);
+  color: #161112;
+  font-size: 0.92rem;
+  line-height: 1.38;
+  pointer-events: none;
+  animation: system-label 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s backwards;
+}
+.system-label strong {
+  color: #8e2433;
+  font-size: 1rem;
+  font-weight: 600;
+}
+/* it rests on the empty table under its part, or beside it for the two on the wall, so it never covers a neighbour */
+.system-photo .system-label {
+  bottom: 1.1rem;
+}
+.system-photo .system-label[data-high="true"] {
+  top: var(--y);
+  bottom: auto;
+  margin: -1.4rem 0 0 4rem;
+}
+.system-photo .system-label[data-high="true"][data-side="left"] {
+  margin-left: -6.7rem;
+}
+.system-label[data-side="right"] {
+  translate: -1.4rem 0;
+}
+.system-label[data-side="left"] {
+  translate: calc(-100% + 1.4rem) 0;
+}
+@keyframes system-label {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+.system-foot {
+  right: 0.85rem;
+  bottom: 0.85rem;
+  left: 0.85rem;
+  width: auto;
+  max-width: none;
+  padding-right: 6.5rem;
+}
+.system-turn {
+  position: absolute;
+  z-index: 4;
+  right: 1.3rem;
+  bottom: 1.35rem;
+  display: flex;
+  gap: 0.4rem;
+}
+.system-turn button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+}
+.system-turn button svg {
+  width: 1.15rem;
+}
+@media (max-width: 1023px) {
+  .system-photo .system-label {
+    display: none;
+  }
+}
+
+.system-notes {
+  display: grid;
+  margin-top: 1.5rem;
+}
+.system-note {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s, visibility 0s 0.35s;
+}
+.system-note[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.5s 0.2s, visibility 0s 0.2s;
+}
+.system-note h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.system-note h3 span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+.system-note li {
+  position: relative;
+  padding: 0.55rem 0 0.55rem 1.3rem;
+  font-size: 0.98rem;
+  line-height: 1.42;
+}
+.system-note ul li::before {
+  content: "";
+  position: absolute;
+  top: 1.05rem;
+  left: 0;
+  width: 0.45rem;
+  height: 0.45rem;
+  rotate: 45deg;
+  background: var(--accent);
+}
+.system-note .think-hand {
+  color: var(--accent);
+}
+.system-avoid {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+.system-steps {
+  counter-reset: step;
+}
+.system-steps li {
+  counter-increment: step;
+  padding-left: 1.75rem;
+  color: var(--ink-soft);
+  transition: color 0.4s;
+}
+.system-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  font-weight: 600;
+}
+.system-steps li[data-done="true"] {
+  color: var(--ink);
+}
+.system-steps li[aria-current="step"]::before {
+  color: var(--accent);
+}
+@media (min-width: 1024px) {
+  .system-window {
+    height: auto;
+    aspect-ratio: 2.72;
+  }
+  .system-photo {
+    width: 100%;
+    translate: calc((50 - var(--px)) * 0.02%) 0;
+    scale: 1.02;
+    transition: translate 1.4s cubic-bezier(0.3, 0, 0.15, 1);
+  }
+  .system-label {
+    max-width: 17.5rem;
+  }
+  .system-foot {
+    display: none;
+  }
+  .system-turn {
+    top: 1.3rem;
+    right: 1.3rem;
+    bottom: auto;
+  }
+  .system-notes {
+    margin-top: 2rem;
+  }
+  .system-note {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+    gap: 1rem 2rem;
+  }
+  .system-note h3 {
+    grid-column: 1 / -1;
+  }
+  .system-note ul,
+  .system-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+  .system-note li {
+    padding-block: 0 0.6rem;
+  }
+  .system-note ul li::before {
+    top: 0.5rem;
+  }
+  @media (min-width: 1280px) {
+    .system-note {
+      grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) minmax(0, 17rem);
+      gap: 2.5rem;
+    }
+    .system-note h3 {
+      grid-column: auto;
+    }
+  }
+}

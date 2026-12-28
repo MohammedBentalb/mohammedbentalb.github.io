@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 
 import { SITE_URL, site } from "@/content/site";
+import { Layers } from "@/sections/think/layers/layers";
 import { Opening } from "@/sections/think/opening/opening";
 import { Patterns } from "@/sections/think/patterns/patterns";
 import { Principles } from "@/sections/think/principles/principles";
 import { Questions } from "@/sections/think/questions/questions";
+import { System } from "@/sections/think/system/system";
 
 const description =
   "How Mohammed Bentalb builds an app: principles, design patterns, code layers, memory use and system design that fits the traffic.";
@@ -41,6 +43,8 @@ export default function HowIThinkPage() {
       <Questions />
       <Principles />
       <Patterns />
+      <Layers />
+      <System />
     </article>
   );
 }
