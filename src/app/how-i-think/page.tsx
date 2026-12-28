@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { SITE_URL, site } from "@/content/site";
 import { Opening } from "@/sections/think/opening/opening";
+import { Patterns } from "@/sections/think/patterns/patterns";
+import { Principles } from "@/sections/think/principles/principles";
 import { Questions } from "@/sections/think/questions/questions";
 
 const description =
@@ -37,6 +39,8 @@ export default function HowIThinkPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Opening />
       <Questions />
+      <Principles />
+      <Patterns />
     </article>
   );
 }

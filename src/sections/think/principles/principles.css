@@ -1,0 +1,409 @@
+/* ---------- S3: rules, shown on code that rearranges itself ---------- */
+.principles {
+  --brass: #72541b;
+}
+.dark .principles {
+  --brass: var(--saffron);
+}
+.principles-body {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+/* the pills: a row to swipe on phones */
+.principles-pills {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+  margin-inline: -1.25rem;
+  padding: 0.4rem 1.25rem 1.1rem; /* room for the lip and the shadow of the keys */
+  margin-bottom: -0.7rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.principles-solid,
+.principles-rest {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+.principles-pill {
+  position: relative;
+  display: block;
+}
+.principles-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.05rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.principles-letter {
+  font-size: 1.05rem;
+}
+.principles-pill:focus-visible {
+  outline: none;
+}
+.principles-pill:focus-visible .principles-face {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (min-width: 768px) {
+  .principles-pills {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding: 0 0 0.5rem;
+    margin-bottom: 0;
+    overflow: visible;
+  }
+  .principles-solid,
+  .principles-rest {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+  }
+}
+
+/* the sheet */
+.principles-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 1.1rem 1.1rem 1.4rem;
+  border-radius: 1.375rem;
+  background: var(--paper-2);
+}
+.principles-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.principles-bar .think-choice {
+  background: var(--paper);
+}
+.principles-bar .think-choice,
+.principles-hint {
+  flex: none;
+  white-space: nowrap;
+}
+.principles-hint {
+  margin-top: -0.6rem;
+}
+@media (max-width: 379px) {
+  .principles-hint {
+    font-size: 1.3rem;
+  }
+}
+@media (max-width: 479px) {
+  .principles-language {
+    display: none;
+  }
+}
+.principles-language {
+  margin-left: auto;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.principles-stage {
+  min-width: 0;
+  min-height: 17.4rem;
+  cursor: pointer;
+}
+.principles-code {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  font-variant-ligatures: none;
+  line-height: 1.65;
+  --tab: 0.6;
+}
+.principles-lines {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.principles-row {
+  min-height: 1.65em;
+  padding-left: calc(var(--in) * var(--tab) * 1ch);
+  white-space: pre-wrap;
+}
+/* one box around the whole line, also when it wraps, so the highlighter covers all of it */
+.principles-ink {
+  position: relative;
+  display: inline-block;
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+.principles-group {
+  white-space: nowrap;
+}
+.principles-word {
+  display: inline-block;
+  text-indent: 0;
+  white-space: pre;
+}
+.principles-word[data-kind="key"] {
+  color: var(--accent);
+}
+.principles-word[data-kind="text"] {
+  color: var(--brass);
+}
+.principles-word[data-kind="note"] {
+  color: var(--ink-soft);
+}
+
+/* shared words: drawn by "after", standing where "before" had them */
+[data-side="before"] .principles-word[data-pair] {
+  visibility: hidden;
+}
+[data-side="after"] .principles-word[data-pair] {
+  transition: transform 0.75s var(--move);
+}
+[data-view="before"] [data-side="after"] .principles-word[data-pair] {
+  transform: translate(var(--dx, 0), var(--dy, 0));
+}
+/* words that leave */
+[data-side="before"] .principles-word:not([data-pair]) {
+  transition:
+    opacity 0.42s 0.34s,
+    transform 0.6s var(--out) 0.3s;
+}
+[data-view="after"] [data-side="before"] .principles-word:not([data-pair]) {
+  opacity: 0;
+  transform: translateX(-12px);
+  transition:
+    opacity 0.24s,
+    transform 0.26s;
+}
+/* words that arrive */
+[data-side="after"] .principles-word:not([data-pair]) {
+  transition: opacity 0.45s 0.36s;
+}
+[data-view="before"] [data-side="after"] .principles-word:not([data-pair]) {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.principles-code[data-still] .principles-word {
+  transition: none !important;
+}
+/* a highlighter goes over the new lines once, then dries */
+[data-side="after"] .principles-row[data-fresh] .principles-ink::before {
+  content: "";
+  position: absolute;
+  inset: 0 -0.35em;
+  border-radius: 3px;
+  background: var(--saffron);
+  opacity: 0;
+  transform-origin: left;
+}
+[data-view="after"]:not([data-still]) [data-side="after"] .principles-row[data-fresh] .principles-ink::before {
+  animation: principles-mark 2.3s linear calc(0.4s + var(--l) * 0.03s) backwards;
+}
+@keyframes principles-mark {
+  from {
+    opacity: 0.24;
+    transform: scaleX(0);
+    animation-timing-function: var(--out);
+  }
+  24% {
+    opacity: 0.24;
+    transform: scaleX(1);
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* one rule makes room for the next */
+.principles-stage,
+.principles-words {
+  transition: opacity 0.32s;
+}
+.principles-sheet[data-leaving] .principles-stage,
+.principles-sheet[data-leaving] .principles-words {
+  opacity: 0;
+  transition-duration: 0.15s;
+}
+
+.principles-words {
+  display: grid;
+}
+.principles-say {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.principles-say[data-on] {
+  visibility: visible;
+}
+.principles-rule {
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.principles-bend {
+  margin-top: 0.9rem;
+}
+.principles-bend h3 {
+  color: var(--accent);
+}
+.principles-bend p {
+  margin-top: 0.2rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+@media (min-width: 640px) {
+  .principles-sheet {
+    padding: 1.75rem 2rem 2rem;
+  }
+  .principles-code {
+    font-size: 0.84375rem;
+    line-height: 1.75;
+    --tab: 1;
+  }
+  .principles-row {
+    min-height: 1.75em;
+  }
+  .principles-stage {
+    min-height: 13.4rem;
+  }
+  .principles-say {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+  .principles-bend {
+    margin-top: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .principles-body {
+    grid-template-columns: 18.5rem minmax(0, 1fr);
+    gap: 1.75rem;
+    margin-top: 2.5rem;
+  }
+  .principles-pills {
+    flex-flow: column nowrap;
+    gap: 0.75rem;
+    padding: 0;
+  }
+  .principles-solid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    min-height: 21.5rem;
+  }
+  .principles-rest {
+    flex-wrap: wrap;
+  }
+  .principles-rest .principles-pill {
+    flex: 1 1 auto;
+  }
+  .principles-rest .principles-face {
+    justify-content: center;
+  }
+  .principles-pill[data-tall] .principles-face {
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding: 1.3rem 0 1.5rem;
+  }
+  .principles-pill[data-tall] .principles-name {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    font-size: 1.03rem;
+  }
+  .principles-letter {
+    font-size: 1.7rem;
+    line-height: 1;
+  }
+  .principles-sheet {
+    grid-template-rows: auto 1fr auto;
+    border-radius: 1.75rem;
+  }
+}
+@media (min-width: 1360px) {
+  .principles-body {
+    grid-template-columns: 23rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .principles-solid,
+  .principles-rest {
+    gap: 0.625rem;
+  }
+  .principles-sheet {
+    grid-template: auto 1fr / minmax(0, 1fr) 17.5rem;
+    column-gap: 2.5rem;
+    row-gap: 2rem;
+    padding: 2.25rem;
+  }
+  .principles-bar {
+    grid-column: 1 / -1;
+  }
+  .principles-stage {
+    min-height: 14.8rem;
+  }
+  .principles-say {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+  .principles-rule {
+    font-size: 1.55rem;
+    line-height: 1.2;
+  }
+}
+@media (min-width: 1440px) {
+  .principles-code {
+    font-size: 0.9375rem;
+  }
+}
+
+/* entrance: the sheet slides out from beside the keys, the keys stand up one after the other */
+.principles-sheet {
+  --round: 1.375rem;
+  --d: 0.15s;
+}
+.principles [data-arrive="wait"].think-open {
+  clip-path: var(--from, inset(0 0 100% 0 round var(--round)));
+  animation: none;
+}
+[data-arrive="wait"] .principles-pill {
+  opacity: 0;
+}
+[data-arrive="go"] .principles-pill {
+  animation: think-rise 0.95s var(--out) calc(0.4s + var(--k) * 0.05s + var(--lag, 0s)) backwards;
+}
+.principles-sheet[data-arrive="wait"] > * {
+  opacity: 0;
+}
+.principles-sheet[data-arrive="go"] > * {
+  animation: think-rise 0.95s var(--out) 0.4s backwards;
+}
+.principles-sheet[data-arrive="go"] > .principles-words {
+  animation-delay: 0.55s;
+}
+@media (min-width: 1024px) {
+  .principles-sheet {
+    --round: 1.75rem;
+    --from: inset(0 100% 0 0 round 1.75rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .principles .principles-word {
+    transition: opacity 0.15s !important;
+  }
+}

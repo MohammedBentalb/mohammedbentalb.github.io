@@ -1,0 +1,432 @@
+/* ---------- S4: a running text with drawings in it ---------- */
+.patterns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.patterns-text {
+  text-wrap: pretty;
+  font-size: 1.22rem;
+  font-weight: 450;
+  line-height: 2.4rem;
+  letter-spacing: -0.02em;
+  color: var(--ink-soft);
+}
+.patterns-name {
+  position: relative;
+  display: inline-block;
+  line-height: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  color: var(--ink);
+}
+/* the lines of text are 38px apart on phones; the target is 44 */
+.patterns-name::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 2.75rem;
+  translate: 0 -50%;
+}
+.patterns-window {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  margin: -0.12em 0.3em 0 0;
+  width: 3.5rem;
+  height: 1.95rem;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.patterns-window svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.patterns-window svg * {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.patterns-window .fill {
+  fill: var(--sheet);
+  transition: fill 0.35s;
+}
+.dark .patterns-window .fill {
+  fill: #2a2022;
+}
+/* the whole name is one key: the window lifts and goes down with it */
+@media (hover: hover) {
+  .patterns-name:hover {
+    color: var(--accent);
+  }
+  .patterns-name:hover .patterns-window:not([data-on="true"]) {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 4px 0 var(--lip), 0 14px 20px -10px rgb(22 17 18 / 0.36);
+    translate: 0 -2px;
+  }
+  .patterns-name:hover .patterns-word::after {
+    scale: 1 1;
+  }
+}
+.patterns-name:active .patterns-window {
+  box-shadow: 0 0 0 var(--lip);
+  translate: 0 2px;
+}
+.patterns-word {
+  position: relative;
+  line-height: 1.3;
+}
+.patterns-word::before,
+.patterns-word::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 38%, transparent);
+}
+.patterns-word::after {
+  background: var(--accent);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.5s var(--move);
+}
+.patterns-name[aria-pressed="true"] .patterns-word::after {
+  scale: 1 1;
+}
+.patterns-name[aria-pressed="true"] .fill {
+  fill: var(--accent);
+}
+.patterns-name:focus-visible {
+  border-radius: 999px;
+}
+
+/* each small drawing makes one small move when its name is chosen */
+.patterns-window .m {
+  transition: transform 0.7s var(--move);
+}
+[aria-pressed="true"] .m {
+  transform: var(--to);
+}
+.patterns-phrase:nth-child(1) .m {
+  --to: translate(-6px, 4px);
+}
+.patterns-phrase:nth-child(2) .m {
+  --to: rotate(14deg);
+  transform-origin: 42px 17px;
+}
+.patterns-phrase:nth-child(3) .m {
+  --to: translateY(9px);
+}
+.patterns-phrase:nth-child(4) .m {
+  --to: rotate(13deg);
+  transform-origin: 31px 8px;
+}
+.patterns-phrase:nth-child(5) .m {
+  --to: translateX(8px);
+}
+.patterns-phrase:nth-child(6) .m {
+  --to: translateY(-3px);
+}
+.patterns-phrase:nth-child(7) .m {
+  --to: scaleY(1.25);
+  transform-origin: 42px 22px;
+}
+.patterns-phrase:nth-child(8) .m {
+  --to: rotate(29deg);
+  transform-origin: 30px 31px;
+}
+
+/* the sheet */
+.patterns-sheet {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 1.25rem 1.25rem;
+  border-radius: 1.375rem;
+  background: var(--paper-2);
+  scroll-margin: 6rem 0 1rem;
+}
+.patterns-plate {
+  width: 100%;
+  max-width: 17.5rem;
+  margin: -0.5rem auto -0.35rem;
+  overflow: hidden;
+  transition: opacity 0.3s;
+}
+.patterns-cards {
+  display: grid;
+  transition: opacity 0.3s;
+}
+.patterns-sheet[data-leaving] > * {
+  opacity: 0;
+  transition-duration: 0.15s;
+}
+.patterns-card {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.patterns-card[data-on] {
+  visibility: visible;
+}
+.patterns-note {
+  color: var(--accent);
+}
+.patterns-card h3 {
+  margin-top: 0.35rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.patterns-card dl {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  font-size: 0.92rem;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.patterns-card dt {
+  color: var(--ink-soft);
+}
+/* on phones the label runs into its sentence */
+.patterns-card :is(dt, dd) {
+  display: inline;
+}
+@media (min-width: 640px) {
+  .patterns-card :is(dt, dd) {
+    display: block;
+  }
+  .patterns-card dt {
+    margin-top: 0.1rem;
+    font-size: 0.85rem;
+  }
+  .patterns-plate {
+    max-width: 24rem;
+    margin-block: 0;
+  }
+  .patterns-sheet {
+    gap: 0.75rem;
+  }
+}
+
+/* the pen */
+.patterns-plate :is(path, circle) {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.patterns-plate .line {
+  stroke-width: 1.6;
+}
+.patterns-plate .thin {
+  stroke-width: 1;
+  stroke: color-mix(in srgb, var(--ink) 72%, var(--paper-2));
+}
+.patterns-plate .faint {
+  stroke-width: 1;
+  stroke: color-mix(in srgb, var(--ink) 13%, transparent);
+  stroke-dasharray: 9 3 1.5 3;
+}
+.patterns-plate .still {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.8;
+}
+.patterns-plate .paper {
+  fill: var(--paper-2);
+}
+.patterns-plate .shade {
+  fill: color-mix(in srgb, var(--ink) 9%, var(--paper-2));
+}
+.patterns-plate .hot,
+.patterns-plate .allhot * {
+  stroke: var(--accent);
+}
+.patterns-plate .dot {
+  fill: var(--accent);
+  stroke: none;
+}
+.patterns-plate .glow {
+  fill: color-mix(in srgb, var(--saffron) 42%, transparent);
+  stroke: none;
+}
+.patterns-plate .ghost {
+  stroke-width: 1.1;
+  stroke: color-mix(in srgb, var(--ink) 55%, transparent);
+  stroke-dasharray: 4 4;
+}
+.patterns-plate .water path {
+  stroke-width: 1.2;
+  stroke-dasharray: 9 5;
+}
+.patterns-plate .spark {
+  stroke-width: 3;
+  stroke-dasharray: 0.16 2;
+}
+.patterns-plate text {
+  font-family: var(--font-mono), monospace;
+  font-size: 14px;
+  fill: var(--ink);
+}
+/* the drawing is scaled with its sheet; its words must stay at 12px or more */
+@media (min-width: 640px) {
+  .patterns-plate text {
+    font-size: 16.5px;
+  }
+}
+@media (min-width: 768px) {
+  .patterns-plate text {
+    font-size: 13px;
+  }
+}
+@media (min-width: 1024px) {
+  .patterns-plate text {
+    font-size: 15.2px;
+  }
+}
+@media (min-width: 1280px) {
+  .patterns-plate text {
+    font-size: 12.8px;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .patterns-text {
+    font-size: 1.7rem;
+    line-height: 3.25rem;
+  }
+  .patterns-window {
+    width: 4.375rem;
+    height: 2.5rem;
+  }
+  .patterns-sheet {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2rem;
+    padding: 1.75rem 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  .patterns {
+    grid-template: auto auto / minmax(0, 1fr) clamp(19.5rem, 28.700vw, 25.8rem);
+    column-gap: clamp(2rem, 4vw, 4rem);
+  }
+  .patterns-head {
+    grid-column: 1 / -1;
+  }
+  .patterns-text {
+    grid-area: 2 / 1;
+    align-self: start;
+    padding-top: 0.5rem;
+    font-size: clamp(1.55rem, 2.3vw, 2.15rem);
+    line-height: 1.92;
+  }
+  .patterns-window {
+    width: 2.1em;
+    height: 1.2em;
+  }
+  .patterns-window svg * {
+    stroke-width: 1.75px;
+  }
+  .patterns-card dl {
+    font-size: 0.95rem;
+  }
+  .patterns-sheet {
+    padding: 0.85rem 1.75rem 1.5rem;
+    border-radius: 1.75rem;
+  }
+  .patterns-plate {
+    max-width: 19.5rem;
+  }
+  .patterns.think-section {
+    padding-block: 6.5rem 5rem;
+  }
+}
+
+/* entrance: the text is set phrase by phrase while the pen fills in the small drawings; the sheet unfolds from the text */
+.patterns-sheet {
+  --round: 1.375rem;
+  --d: 0.25s;
+}
+.patterns [data-arrive="wait"].think-open {
+  clip-path: var(--from, inset(0 0 100% 0 round var(--round)));
+  animation: none;
+}
+@media (min-width: 1024px) {
+  .patterns-sheet {
+    --round: 1.75rem;
+    --from: inset(0 100% 0 0 round 1.75rem);
+  }
+}
+[data-arrive="wait"] .patterns-phrase {
+  opacity: 0;
+}
+[data-arrive="go"] .patterns-phrase {
+  animation: patterns-show 0.7s var(--out) calc(0.35s + var(--k) * 0.08s + var(--lag, 0s)) backwards;
+}
+[data-arrive="go"] .patterns-name {
+  animation: patterns-stand 0.95s var(--out) calc(0.35s + var(--k) * 0.08s + var(--lag, 0s)) backwards;
+}
+[data-arrive="go"] .patterns-window :is(path, circle) {
+  animation: patterns-pen 1s var(--move) calc(var(--k) * 0.08s + 0.5s + var(--lag, 0s)) backwards;
+}
+@keyframes patterns-stand {
+  from {
+    translate: 0 0.7rem;
+  }
+}
+@keyframes patterns-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes patterns-pen {
+  from {
+    stroke-dasharray: 260;
+    stroke-dashoffset: 260;
+  }
+  to {
+    stroke-dasharray: 260;
+    stroke-dashoffset: 0;
+  }
+}
+/* a new plate is drawn, not faded in; the first one waits for its sheet */
+[data-arrive="wait"] .patterns-plate * {
+  animation: none !important;
+}
+.patterns-sheet[data-first] {
+  --wait: 0.55s;
+}
+.patterns-plate :is(.line, .thin):not(.still) {
+  animation: patterns-pen-long 1.2s var(--move) var(--wait, 0s) backwards;
+}
+.patterns-plate .thin {
+  animation-delay: calc(var(--wait, 0s) + 0.12s);
+}
+@keyframes patterns-pen-long {
+  from {
+    stroke-dasharray: 560;
+    stroke-dashoffset: 560;
+    fill-opacity: 0;
+  }
+  to {
+    stroke-dasharray: 560;
+    stroke-dashoffset: 0;
+  }
+}
+.patterns-plate :is(text, .still, .faint, .ghost, .glow) {
+  animation: patterns-show 0.7s ease calc(var(--wait, 0s) + 0.5s) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .patterns * {
+    transition-duration: 0.01s !important;
+  }
+}
