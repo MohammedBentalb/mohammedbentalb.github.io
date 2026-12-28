@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 
 import { Providers } from "@/components/providers/providers";
+import { Header } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
 import { SITE_URL, site } from "@/content/site";
 import { personJsonLd } from "@/lib/json-ld";
 import "./globals.css";
@@ -112,7 +114,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <Providers>
+          <Header />
           <main id="main">{children}</main>
+          <Footer />
         </Providers>
       </body>
     </html>
