@@ -1,0 +1,54 @@
+/* Code excerpts on case studies: always a dark panel, coloured by the shiki CSS-variables theme. */
+.code-excerpt {
+  background: #161112;
+  color: #eee6dd;
+  --code-foreground: #eee6dd;
+  --code-background: transparent;
+  --code-token-keyword: #e8879a;
+  --code-token-constant: #d2ad62;
+  --code-token-string: #b9c98a;
+  --code-token-string-expression: #b9c98a;
+  --code-token-comment: #8c7f77;
+  --code-token-function: #f0c48a;
+  --code-token-parameter: #eee6dd;
+  --code-token-punctuation: #a3958b;
+  --code-token-link: #d2ad62;
+}
+.code-excerpt pre {
+  background: transparent !important;
+}
+
+/* Code excerpts wrap instead of scrolling sideways; wrapped lines keep a small hanging indent. */
+.code-excerpt pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Tighter variant (NeuroVision): on phones the lines keep their shape and the block scrolls sideways. */
+@media (max-width: 639px) {
+  .code-tight .code-body { font-size: 11.5px; padding: .85rem .85rem 1.15rem; }
+  .code-tight pre { white-space: pre; overflow-wrap: normal; width: max-content; }
+  .code-tight .line { display: inline; padding-left: 0; text-indent: 0; }
+}
+.code-excerpt .line {
+  display: inline-block;
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+/* Sideways scrolling without a visible bar (the diagram on phones says "swipe" instead). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Any other scroll area gets a thin bar in the site's colours instead of the grey system one. */
+pre {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, currentColor 30%, transparent) transparent;
+}
+.code-excerpt pre,
+pre {
+  font-variant-ligatures: none;
+}

@@ -1,0 +1,66 @@
+/* "See all projects" line under the work cards: a hairline draws under the label on hover. */
+@layer components {
+  .archive-more-label::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.2rem;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .archive-more:hover .archive-more-label::after,
+  .archive-more:focus-visible .archive-more-label::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .archive-more-label::after { transition: none; }
+  }
+}
+/* On the projects page, the door link is the current page. */
+body:has(.projects-page) .nav-projects::after { transform: scaleX(1); }
+
+/* Stack chips: a small logo in the site's oxblood beside each name; it warms to brass on hover. */
+.tool-chip { transition: border-color 0.3s ease; }
+.tool-logo { color: var(--accent); transition: color 0.3s ease; }
+.tool-chip:hover { border-color: color-mix(in oklab, var(--accent) 45%, transparent); }
+.tool-chip:hover .tool-logo { color: var(--saffron); }
+
+/* ---------- a handwritten note that keeps changing ---------- */
+.changing-note {
+  font-family: var(--font-hand), cursive;
+  font-size: 1.65rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+  transform-origin: right bottom;
+}
+.changing-note > span {
+  display: inline-block;
+  padding-inline: 0.15em;
+  animation: note-write 0.9s cubic-bezier(0.45, 0.1, 0.3, 1) both;
+}
+/* uncovered from the left, the way a hand writes it */
+@keyframes note-write {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
+}
+@media (min-width: 768px) {
+  .changing-note {
+    font-size: 2.1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .changing-note > span {
+    animation: none;
+  }
+}

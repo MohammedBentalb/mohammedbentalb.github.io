@@ -1,0 +1,151 @@
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Palette "oxblood editorial": warm paper by day, near-black by night, one deep wine accent.
+  - paper / ink: page background and text
+  - accent: CTAs, the monogram, live states. Lifted in dark mode so it keeps contrast.
+  - saffron: muted brass, only for "pending" states and the detection box
+*/
+:root {
+  --paper: #f1ece4;
+  --paper-2: #e6ded3;
+  --ink: #161112;
+  --ink-soft: #685c54;
+  --line: #1611121f;
+  --accent: #8e2433;
+  --accent-ink: #f1ece4;
+  --saffron: #b08a3e;
+  --danger: #b3261e;
+  --radius: 0.75rem;
+}
+
+.dark {
+  /* Softer than pure white on near-black: warm off-white text on a lifted, faintly wine-tinted dark. */
+  --paper: #130e0f;
+  --paper-2: #1e1719;
+  --ink: #e4dbd0;
+  --ink-soft: #a39589;
+  --line: #e4dbd01c;
+  --accent: #cc6072;
+  --accent-ink: #0f0b0c;
+  --saffron: #d2ad62;
+  --danger: #ff6b5e;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-saffron: var(--saffron);
+  --color-danger: var(--danger);
+
+  /* shadcn semantic aliases, so generated components pick up the palette */
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-ink);
+  --color-muted: var(--paper-2);
+  --color-muted-foreground: var(--ink-soft);
+  --color-border: var(--line);
+  --color-ring: var(--accent);
+  --color-popover: var(--ink);
+  --color-popover-foreground: var(--paper);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+
+  --animate-marquee: marquee 38s linear infinite;
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* Archivo's width axis gives the expanded, wide grotesk look of the reference. */
+.font-display {
+  font-stretch: 118%;
+  font-weight: 560;
+  letter-spacing: -0.035em;
+}
+
+@layer base {
+  /* Tailwind 4 dropped the pointer cursor on buttons; bring it back for everything clickable. */
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="switch"],
+  [role="menuitem"],
+  summary,
+  label[for],
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

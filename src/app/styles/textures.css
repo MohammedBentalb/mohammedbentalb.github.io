@@ -1,0 +1,78 @@
+/* ---------- textures ---------- */
+/* The tooth of real paper. It is the page itself, so it scrolls with it and never covers photos or panels. */
+body {
+  background-image: url("../../assets/paper-light.webp");
+  background-size: 160px;
+}
+.dark body {
+  background-image: url("../../assets/paper-dark.webp");
+}
+
+/* The hero's island as a contour map. It opens in About and comes back in the contact block. */
+.contour-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+.contour-lines {
+  position: absolute;
+  inset: 0;
+  background: #f1ece4;
+  opacity: 0.13;
+  -webkit-mask: url("../../assets/contours.svg") right center / cover no-repeat;
+  mask: url("../../assets/contours.svg") right center / cover no-repeat;
+}
+/* A window of light slides over the map while the lines inside it stay put: transforms only, no repainting. */
+.contour-light {
+  position: absolute;
+  left: -22rem;
+  top: -22rem;
+  width: 44rem;
+  height: 44rem;
+  -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
+  mask-image: radial-gradient(closest-side, #000, transparent);
+  will-change: transform;
+}
+.contour-light .contour-lines {
+  inset: auto;
+  left: 22rem;
+  top: 22rem;
+  width: 100cqw;
+  height: 100cqh;
+  opacity: 0.42;
+}
+@media (max-width: 767px) {
+  .contour-field > .contour-lines {
+    opacity: 0.09;
+  }
+  .contour-light {
+    display: none;
+  }
+}
+/* Drawn ahead of time and already faded towards the text, so opening it while scrolling stays cheap. */
+.about-map .map {
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/map-light.webp") right center / cover no-repeat;
+  opacity: 0.4;
+}
+.dark .about-map .map {
+  background-image: url("../../assets/map-dark.webp");
+}
+/* The lines run out softly before the next section, so nothing looks cut. */
+.about-map {
+  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 95%);
+  mask-image: linear-gradient(180deg, #000 58%, transparent 95%);
+}
+@media (max-width: 767px) {
+  .about-map {
+    -webkit-mask-image: linear-gradient(180deg, transparent 72%, #000 84%, transparent 98%);
+    mask-image: linear-gradient(180deg, transparent 72%, #000 84%, transparent 98%);
+  }
+}
+.about-glow {
+  -webkit-mask-image: linear-gradient(#000 60%, transparent);
+  mask-image: linear-gradient(#000 60%, transparent);
+}
