@@ -90,6 +90,14 @@ export function PhoneMenu({ items }: { items: Item[] }) {
           </ul>
           <ul>
             <li>
+              <Link href="/how-i-think" className="phone-menu-page phone-menu-think" onClick={close}>
+                How I think
+                <span aria-hidden>
+                  <ArrowRight />
+                </span>
+              </Link>
+            </li>
+            <li>
               <Link href="/projects" className="phone-menu-page phone-menu-projects" onClick={close}>
                 All projects
                 <span aria-hidden>

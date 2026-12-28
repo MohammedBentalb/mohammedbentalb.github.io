@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+
+import { SITE_URL, site } from "@/content/site";
+import { Opening } from "@/sections/think/opening/opening";
+import { Questions } from "@/sections/think/questions/questions";
+
+const description =
+  "How Mohammed Bentalb builds an app: principles, design patterns, code layers, memory use and system design that fits the traffic.";
+
+export const metadata: Metadata = {
+  title: "How I think",
+  description,
+  alternates: { canonical: "/how-i-think" },
+  openGraph: {
+    type: "article",
+    url: "/how-i-think",
+    title: `How I think, by ${site.name}`,
+    description,
+    images: [{ url: "/og/how-i-think.jpg", width: 1200, height: 630, alt: "How I think: think twice, type once" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/og/how-i-think.jpg"] },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: "How I think",
+  description,
+  url: `${SITE_URL}/how-i-think`,
+  image: `${SITE_URL}/og/how-i-think.jpg`,
+  author: { "@type": "Person", name: site.name, url: SITE_URL },
+};
+
+export default function HowIThinkPage() {
+  return (
+    <article className="think">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <Opening />
+      <Questions />
+    </article>
+  );
+}

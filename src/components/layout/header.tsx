@@ -48,6 +48,11 @@ export function Header() {
             ))}
             <li aria-hidden className="h-4 w-px bg-current opacity-25" />
             <li className="group/door">
+              <DoorLink href="/how-i-think" className="nav-think">
+                How I think
+              </DoorLink>
+            </li>
+            <li className="group/door">
               <DoorLink href="/projects" className="nav-projects">All projects</DoorLink>
             </li>
           </ul>

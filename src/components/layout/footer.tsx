@@ -1,4 +1,5 @@
 import { LocalTime } from "@/components/layout/local-time";
+import Link from "@/components/transition/transition-link";
 import { site } from "@/content/site";
 
 export function Footer() {
@@ -9,6 +10,11 @@ export function Footer() {
           {site.name}, {site.location}. <LocalTime /> here now.
         </p>
         <ul className="flex flex-wrap gap-x-5 whitespace-nowrap">
+          <li>
+            <Link className="inline-block py-1.5 hover:text-ink" href="/how-i-think">
+              How I think
+            </Link>
+          </li>
           <li>
             <a className="inline-block py-1.5 hover:text-ink" href={site.socials.github} target="_blank" rel="noreferrer">
               GitHub

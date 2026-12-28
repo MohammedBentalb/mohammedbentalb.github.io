@@ -1,0 +1,355 @@
+/* the first thread starts under the photos, not over them */
+.questions-section .think-thread {
+  --reach: 3.4rem;
+}
+@media (min-width: 768px) {
+  .questions-section .think-thread {
+    --reach: 5.6rem;
+  }
+}
+/* ---------- five questions on one line of ground ---------- */
+.questions-section .think-line h2 {
+  max-width: 22ch;
+}
+.questions-ground {
+  display: none;
+}
+.questions-list {
+  margin-top: 1.75rem;
+}
+.questions-item {
+  position: relative;
+  padding: 0 0 1.2rem 1.75rem;
+}
+.questions-trail {
+  position: absolute;
+  left: 0;
+  top: 0.7rem;
+  width: 16px;
+  height: 100%;
+  overflow: visible;
+}
+.questions-item:last-child .questions-trail {
+  height: calc(100% - 1.9rem);
+}
+.questions-trail path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.75;
+}
+.questions-stone,
+.questions-dot {
+  border-radius: 50%;
+  background: var(--ink);
+  transition: background-color 0.4s;
+}
+.questions-stone {
+  position: absolute;
+  left: 0.5px;
+  top: calc(0.7rem - 5.5px);
+  width: 11px;
+  height: 11px;
+  box-shadow: 0 0 0 4px var(--paper);
+}
+.questions-stone[data-last],
+.questions-dot[data-last] {
+  background: var(--accent);
+}
+.questions-ask h3 {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+}
+.questions-ask p {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.42;
+  text-wrap: pretty;
+  color: var(--ink-soft);
+}
+.questions-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  margin-top: 0.3rem;
+}
+.questions-answers button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.questions-answers button > span {
+  display: block;
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.questions-answers button:focus-visible {
+  outline: none;
+}
+.questions-answers button:focus-visible > span {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* on phones the plan stays at the foot of the screen, so an answer and what it changes are seen together */
+.questions-plan {
+  position: sticky;
+  bottom: 0.5rem;
+  z-index: 2;
+  margin-inline: -0.6rem;
+  padding: 0.7rem 0.95rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 1.1rem;
+  background: var(--sheet);
+  box-shadow: 0 -10px 30px -18px rgb(22 17 18 / 0.35);
+}
+.questions-plan h3 {
+  margin-bottom: 0.25rem;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+.questions-sentence {
+  min-height: 5.5em; /* the longest combination, so nothing below ever moves */
+  font-size: 1.32rem;
+  line-height: 1.1;
+}
+.questions-fragment {
+  transition: color 0.5s;
+}
+.questions-fragment[data-new] {
+  color: var(--accent);
+}
+.questions-word {
+  display: inline-block;
+  clip-path: inset(-20% -0.1em -30% -0.1em);
+}
+.questions-fragment[data-wipe] .questions-word {
+  clip-path: inset(-20% -0.1em -30% 105%);
+  transition: clip-path 0.2s var(--out);
+}
+.questions-word[data-write] {
+  animation: questions-write 0.2s linear calc(var(--k) * 65ms) backwards;
+}
+@keyframes questions-write {
+  from {
+    clip-path: inset(-20% 105% -30% -0.1em);
+  }
+}
+
+/* entrance: the line of ground draws itself, the questions follow it, and the plan is written last */
+.questions-section [data-arrive="wait"] .think-rise {
+  animation: none;
+}
+.questions-ask {
+  --d: 0.12s;
+}
+.questions-answers {
+  --d: 0.24s;
+}
+.questions-item[data-arrive="wait"] .questions-trail {
+  clip-path: inset(0 -10px 100%);
+}
+.questions-item[data-arrive="go"] .questions-trail {
+  animation: questions-down 1.1s var(--move) backwards;
+}
+.questions-item[data-arrive="wait"] .questions-stone {
+  scale: 0;
+}
+.questions-item[data-arrive="go"] .questions-stone {
+  animation: think-dot 0.6s var(--out) backwards;
+}
+@keyframes questions-down {
+  from {
+    clip-path: inset(0 -10px 100%);
+  }
+  to {
+    clip-path: inset(0 -10px);
+  }
+}
+@media (max-width: 1099px) {
+  .questions-stage[data-arrive="wait"] .questions-plan {
+    opacity: 0;
+  }
+  .questions-stage[data-arrive="go"] .questions-plan {
+    animation: think-rise 0.95s var(--out) 0.35s backwards;
+  }
+  .questions-stage[data-arrive="go"] [data-fresh] .questions-word {
+    animation: questions-write 0.22s linear calc(0.6s + var(--w) * 30ms) backwards;
+  }
+}
+
+/* tablets: the question on the left, its answers on the right */
+@media (min-width: 640px) and (max-width: 1099px) {
+  .questions-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16.5rem;
+    gap: 2rem;
+    align-items: start;
+    padding-bottom: 1.6rem;
+  }
+  .questions-answers {
+    margin-top: 0;
+  }
+  .questions-sentence {
+    min-height: 3.3em;
+    font-size: clamp(1.4rem, 2.6vw, 1.75rem);
+  }
+}
+
+@media (min-width: 1100px) {
+  .questions-ground {
+    position: relative;
+    display: block;
+    height: 120px;
+    margin-top: 1.75rem;
+  }
+  .questions-ground svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .questions-ground path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .questions-ground .questions-echoes {
+    inset: -60px 0 auto;
+    height: 180px;
+    -webkit-mask: linear-gradient(90deg, #000 72%, transparent 88%);
+    mask: linear-gradient(90deg, #000 72%, transparent 88%);
+  }
+  .questions-echoes path {
+    stroke-width: 1;
+    opacity: 0.12;
+  }
+  .questions-stop {
+    position: absolute;
+    top: 0;
+  }
+  .questions-dot {
+    position: absolute;
+    left: 0;
+    top: -6px;
+    width: 12px;
+    height: 12px;
+    box-shadow: 0 0 0 5px var(--paper);
+  }
+  .questions-then {
+    position: absolute;
+    right: 0;
+    top: -0.6rem;
+    color: var(--accent);
+    rotate: -3deg;
+  }
+  .questions-stage[data-arrive="wait"] .questions-ground svg {
+    clip-path: inset(-40% 100% -40% 0);
+  }
+  .questions-stage[data-arrive="go"] .questions-stop {
+    animation: questions-pop 0.01s linear var(--d) backwards;
+  }
+  .questions-stage[data-arrive="wait"] :is(.questions-stop, .questions-then) {
+    opacity: 0;
+  }
+  .questions-stage[data-arrive="go"] .questions-ground svg {
+    animation: questions-draw 1.4s var(--move) 0.05s backwards;
+  }
+  .questions-stage[data-arrive="go"] .questions-dot {
+    animation: think-dot 0.6s var(--out) var(--d) backwards;
+  }
+  .questions-stage[data-arrive="go"] .questions-then {
+    animation: questions-pop 0.5s linear 1.25s backwards;
+  }
+  .questions-trail,
+  .questions-stone {
+    display: none;
+  }
+  .questions-list {
+    display: grid;
+    grid-template-columns: repeat(5, 18.4%);
+    column-gap: 2%;
+    margin-top: 1.25rem;
+  }
+  /* the two short questions break in two as well, so every column has the same rhythm */
+  .questions-item:nth-child(even) h3 {
+    max-width: 8.5rem;
+  }
+  .questions-item {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+  .questions-ask {
+    --d: calc(0.1s + var(--i) * 0.11s);
+    flex: 1;
+  }
+  .questions-ask h3 {
+    min-height: 2.5em;
+    font-size: 1.1875rem;
+    text-wrap: balance;
+  }
+  .questions-ask p {
+    margin-top: 0.5rem;
+  }
+  .questions-answers {
+    --d: calc(0.22s + var(--i) * 0.11s);
+    margin-top: 0.75rem;
+  }
+  .questions-plan {
+    position: static;
+    margin: 2.25rem 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .questions-plan h3 {
+    font-size: 0.875rem;
+  }
+  .questions-plan[data-arrive="wait"] h3 {
+    opacity: 0;
+  }
+  .questions-plan[data-arrive="go"] h3 {
+    animation: think-rise 0.95s var(--out) backwards;
+  }
+  .questions-plan[data-arrive="wait"] .questions-word {
+    clip-path: inset(-20% 105% -30% -0.1em);
+  }
+  .questions-plan[data-arrive="go"] [data-fresh] .questions-word {
+    animation: questions-write 0.22s linear calc(0.25s + var(--w) * 30ms) backwards;
+  }
+  .questions-answers button > span {
+    padding-inline: 0.85rem;
+  }
+  .questions-sentence {
+    min-height: 2.3em;
+    font-size: clamp(1.6rem, 2.45vw, 2.2rem);
+    line-height: 1.15;
+  }
+}
+@keyframes questions-draw {
+  from {
+    clip-path: inset(-40% 100% -40% 0);
+  }
+  to {
+    clip-path: inset(-40% 0 -40% 0);
+  }
+}
+@keyframes questions-pop {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 379px) {
+  .questions-sentence {
+    min-height: 6.6em;
+  }
+}
