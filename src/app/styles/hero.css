@@ -1,0 +1,60 @@
+/* Hero entrance in CSS, so the headline animates before (and without) JavaScript. */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+.hero-line {
+  animation: hero-rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+/* On load the hero photo fades up and settles into place while the headline rises. */
+@keyframes hero-bg-in {
+  from {
+    opacity: 0;
+    scale: 1.14;
+  }
+}
+.hero-photo {
+  object-position: 50% 45%;
+}
+@media (max-aspect-ratio: 3/2) {
+  .hero-photo {
+    object-position: 50% 40%;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .hero-photo {
+    object-position: 50% 30%;
+  }
+}
+@media (max-aspect-ratio: 3/5) {
+  .hero-photo {
+    object-position: 50% 35%;
+  }
+}
+@keyframes hero-bg-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+.hero-bg[data-ready="false"] {
+  opacity: 0;
+  /* If the load event never arrives (no JavaScript), show the photo anyway after a moment. */
+  animation: hero-bg-failsafe 0.6s ease 2.5s forwards;
+}
+.hero-bg[data-ready="true"] {
+  animation: hero-bg-in 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+html[data-transitioning] .hero-bg {
+  animation-play-state: paused;
+}
+/* Hero headline: Archivo at its normal width and a regular weight, like the reference's wordmark. */
+.hero-headline {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(2.6rem, 6.4vw, 7rem);
+  font-weight: 430;
+  font-stretch: 100%;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+}

@@ -1,3 +1,12 @@
+import { Hero } from "@/sections/hero";
+import { Intro } from "@/sections/intro";
+
+// Fully static: rendered once at build time and served from the CDN.
 export default function HomePage() {
-  return <h1>Mohammed Bentalb</h1>;
+  return (
+    <>
+      <Hero />
+      <Intro />
+    </>
+  );
 }
