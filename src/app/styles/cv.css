@@ -1,0 +1,80 @@
+/* A number circled by hand, as on a marked proof. */
+.hand-ring {
+  position: absolute;
+  left: -14%;
+  top: -13%;
+  width: 128%;
+  height: 122%;
+  overflow: visible;
+  pointer-events: none;
+}
+.hand-ring path {
+  fill: none;
+  stroke: var(--saffron);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+/* The CV as two sheets on a desk, running off the bottom edge. */
+.cv-sheets {
+  position: relative;
+  height: clamp(24rem, 100vw, 30rem);
+}
+.cv-sheet {
+  position: absolute;
+  top: 0;
+  left: 6%;
+  width: min(88%, 34rem);
+  background: #fdfbf6;
+  box-shadow: 0 1px 1px rgb(22 17 18 / 0.08), 0 18px 40px -18px rgb(22 17 18 / 0.35);
+  transform-origin: 50% 90%;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.62s, z-index 0s linear 0.14s;
+}
+.cv-sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+  transition: opacity 0.42s ease;
+}
+.cv-sheet > a,
+.cv-sheet > button {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.cv-sheet[data-top="true"] {
+  z-index: 2;
+  transform: rotate(-1.6deg);
+}
+.cv-sheet[data-top="false"] {
+  z-index: 1;
+  transform: translate(7%, 1.4rem) rotate(4deg);
+}
+.cv-sheet[data-top="false"] img {
+  opacity: 0.55;
+}
+@media (hover: hover) {
+  .cv-sheet[data-top="true"]:hover {
+    transform: translateY(-0.6rem) rotate(0deg);
+    box-shadow: 0 1px 1px rgb(22 17 18 / 0.08), 0 34px 60px -24px rgb(22 17 18 / 0.45);
+  }
+  .cv-sheet[data-top="false"]:hover {
+    transform: translate(10%, 0.6rem) rotate(5.5deg);
+  }
+}
+.dark .cv-sheet {
+  background: #cfc5b8;
+}
+@media (min-width: 1024px) {
+  .cv-sheets {
+    height: auto;
+    min-height: 34rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv-sheet,
+  .cv-sheet img {
+    transition: none;
+  }
+}

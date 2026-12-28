@@ -6,6 +6,7 @@ import { ProjectSection } from "@/sections/project-section";
 import { ProjectShowcase, darkProjects } from "@/sections/project-showcase";
 import { Stack } from "@/sections/stack";
 import { Experience } from "@/sections/experience";
+import { CvDownload } from "@/sections/cv-download";
 import { projects } from "@/content/projects";
 
 // Fully static: rendered once at build time and served from the CDN.
@@ -29,6 +30,7 @@ export default function HomePage() {
       <CaseStudiesRail />
       <Stack />
       <Experience />
+      <CvDownload />
     </>
   );
 }
