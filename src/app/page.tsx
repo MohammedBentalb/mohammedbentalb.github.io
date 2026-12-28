@@ -7,6 +7,7 @@ import { ProjectShowcase, darkProjects } from "@/sections/project-showcase";
 import { Stack } from "@/sections/stack";
 import { Experience } from "@/sections/experience";
 import { CvDownload } from "@/sections/cv-download";
+import { Contact } from "@/sections/contact";
 import { projects } from "@/content/projects";
 
 // Fully static: rendered once at build time and served from the CDN.
@@ -31,6 +32,7 @@ export default function HomePage() {
       <Stack />
       <Experience />
       <CvDownload />
+      <Contact />
     </>
   );
 }
