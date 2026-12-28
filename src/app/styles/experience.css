@@ -1,0 +1,49 @@
+/* Experience as a path: one brass line through the places, the current one filled. */
+.path-stop {
+  position: relative;
+}
+.path-stop::before,
+.path-stop::after {
+  content: "";
+  position: absolute;
+}
+.path-stop::before {
+  display: none;
+}
+.path-stop::after {
+  left: 0;
+  top: 0.4rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--saffron);
+  background: var(--paper);
+}
+.path-stop[data-now="true"]::after {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+@media (min-width: 768px) {
+  .path-stop::before {
+    display: block;
+    left: calc(-1.25rem - 0.5px);
+    top: -2rem;
+    bottom: calc(-2rem - 1px);
+    width: 1px;
+    background: var(--saffron);
+    opacity: 0.7;
+    transform-origin: top;
+  }
+  .path-stop::after {
+    left: calc(-1.25rem - 0.3rem);
+    top: 0.62rem;
+    width: 0.6rem;
+    height: 0.6rem;
+  }
+  li:first-child > .path-stop::before {
+    top: 0.9rem;
+  }
+  li:last-child > .path-stop::before {
+    bottom: calc(100% - 0.9rem);
+  }
+}

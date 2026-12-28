@@ -4,6 +4,8 @@ import { WorkCards } from "@/sections/work-cards";
 import { CaseStudiesThread, CaseStudiesRail } from "@/sections/case-studies-thread";
 import { ProjectSection } from "@/sections/project-section";
 import { ProjectShowcase, darkProjects } from "@/sections/project-showcase";
+import { Stack } from "@/sections/stack";
+import { Experience } from "@/sections/experience";
 import { projects } from "@/content/projects";
 
 // Fully static: rendered once at build time and served from the CDN.
@@ -25,6 +27,8 @@ export default function HomePage() {
         </ProjectSection>
       ))}
       <CaseStudiesRail />
+      <Stack />
+      <Experience />
     </>
   );
 }
