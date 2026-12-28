@@ -1,5 +1,10 @@
 import { Hero } from "@/sections/hero";
 import { Intro } from "@/sections/intro";
+import { WorkCards } from "@/sections/work-cards";
+import { CaseStudiesThread, CaseStudiesRail } from "@/sections/case-studies-thread";
+import { ProjectSection } from "@/sections/project-section";
+import { ProjectShowcase, darkProjects } from "@/sections/project-showcase";
+import { projects } from "@/content/projects";
 
 // Fully static: rendered once at build time and served from the CDN.
 export default function HomePage() {
@@ -7,6 +12,19 @@ export default function HomePage() {
     <>
       <Hero />
       <Intro />
+      <WorkCards />
+      <CaseStudiesThread />
+      {projects.map((project, i) => (
+        <ProjectSection
+          key={project.slug}
+          project={project}
+          tone={darkProjects.has(project.slug) ? "dark" : "default"}
+          order={{ index: i + 1, total: projects.length }}
+        >
+          <ProjectShowcase slug={project.slug} />
+        </ProjectSection>
+      ))}
+      <CaseStudiesRail />
     </>
   );
 }

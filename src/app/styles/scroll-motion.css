@@ -1,0 +1,49 @@
+/* Small movements tied to the scroll. Browsers without scroll timelines show the finished state. */
+@media (prefers-reduced-motion: no-preference) {
+  .hand-ring path {
+    stroke-dasharray: 1;
+    animation: ring-draw 0.9s cubic-bezier(0.5, 0, 0.2, 1) 0.7s backwards;
+  }
+  @supports (animation-timeline: view()) {
+    #cv {
+      view-timeline: --cv block;
+    }
+    .cv-sheets {
+      animation: sheets-settle linear both;
+      animation-timeline: --cv;
+      animation-range: entry 0% entry 80%;
+    }
+    #experience ol {
+      view-timeline: --path block;
+    }
+    @media (min-width: 768px) {
+      .path-stop::before {
+        animation: path-draw linear both;
+        animation-timeline: --path;
+        animation-range: cover 12% cover 34%;
+      }
+      li:nth-child(2) > .path-stop::before {
+        animation-range: cover 34% cover 48%;
+      }
+      li:nth-child(n + 3) > .path-stop::before {
+        animation-range: cover 48% cover 52%;
+      }
+    }
+  }
+}
+@keyframes ring-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes sheets-settle {
+  from {
+    translate: 0 3rem;
+    rotate: 1.2deg;
+  }
+}
+@keyframes path-draw {
+  from {
+    transform: scaleY(0);
+  }
+}

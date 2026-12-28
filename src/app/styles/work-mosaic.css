@@ -1,0 +1,433 @@
+/* ---------- featured work: windows that share their borders ---------- */
+.mosaic {
+  --gap: 0.75rem;
+  /* The first layout of each board, so the page is right before any script runs. */
+  --s0: 49%;
+  --s1: 66%;
+  --s2: 83%;
+}
+.mosaic-heading {
+  margin-top: 1rem;
+  font-size: 10vw;
+  line-height: 0.95;
+}
+.mosaic-lead {
+  margin-top: 1.5rem;
+  max-width: 40ch;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+.mosaic-board {
+  position: relative;
+  container-type: size;
+  height: 36rem;
+  margin-top: 2.5rem;
+}
+.mosaic-window {
+  --photo-w: 100cqw;
+  --photo-h: 50cqh;
+  --copy-w: calc(100cqw - 2.5rem);
+  position: absolute;
+  overflow: hidden;
+  contain: strict;
+  border-radius: 1.25rem;
+  background: #1a0d0f;
+  color: #fff;
+}
+/* phone: four stacked */
+.mosaic-medix {
+  inset: 0 0 auto;
+  height: calc(var(--s0) - var(--gap) / 2);
+}
+.mosaic-neurovision {
+  inset: calc(var(--s0) + var(--gap) / 2) 0 auto;
+  height: calc(var(--s1) - var(--s0) - var(--gap));
+}
+.mosaic-lantern {
+  inset: calc(var(--s1) + var(--gap) / 2) 0 auto;
+  height: calc(var(--s2) - var(--s1) - var(--gap));
+}
+.mosaic-istichara {
+  inset: calc(var(--s2) + var(--gap) / 2) 0 0;
+}
+.mosaic-link {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.mosaic-link:focus-visible {
+  outline: none;
+}
+/* drawn on top, because the photo would cover an outline */
+.mosaic-link:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 2px solid #f1ece4;
+  border-radius: 0.9rem;
+  pointer-events: none;
+}
+/* The photo keeps one size and stays centred; only the window around it moves, so nothing is redrawn. */
+.mosaic-photo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--photo-w);
+  height: var(--photo-h);
+  transform: translate(-50%, calc(-50% + var(--shift, 0px))) scale(1.08);
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.mosaic-window[data-open="true"] .mosaic-photo {
+  transform: translate(-50%, -50%);
+}
+.mosaic-photo img {
+  object-fit: cover;
+  object-position: 50% var(--focus, 50%);
+}
+.mosaic-medix {
+  /* closed, the picture sits lower so the man keeps his head in a narrow window */
+  --focus: 0%;
+  --photo-h: 58cqh;
+  --shift: 1.9rem;
+}
+.mosaic-neurovision {
+  --focus: 48%;
+}
+.mosaic-lantern {
+  --focus: 49%;
+}
+.mosaic-istichara {
+  --focus: 40%;
+}
+.mosaic-shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 19rem;
+  background: linear-gradient(to top, rgb(12 5 6 / 0.9), rgb(12 5 6 / 0.58) 42%, transparent);
+  transform: translateY(5.5rem);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mosaic-window[data-open="true"] .mosaic-shade {
+  transform: none;
+}
+/* The copy never reflows: the name rides up and the details fade in under it. */
+.mosaic-copy {
+  --more: 7.4rem;
+  position: absolute;
+  left: 1.25rem;
+  bottom: 1.1rem;
+  width: var(--copy-w);
+  max-width: 28rem;
+}
+.mosaic-name {
+  display: block;
+  font-size: 1.125rem;
+  white-space: nowrap;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mosaic-tagline {
+  display: block;
+  font-size: 0.95rem;
+  color: rgb(255 255 255 / 0.85);
+}
+.mosaic-more {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  height: var(--more);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition: opacity 0.12s ease, transform 0.4s ease;
+}
+.mosaic-window[data-open="true"] .mosaic-name {
+  transform: translateY(calc(-1 * var(--more)));
+}
+.mosaic-window[data-open="true"] .mosaic-more {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s ease 0.3s, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+}
+.mosaic-open {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.9rem;
+  height: 2.75rem;
+  padding: 0 0.4rem 0 1.1rem;
+  border-radius: 999px;
+  background: #f1ece4;
+  color: #161112;
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .mosaic {
+    --s0: 64%;
+    --s1: 50%;
+    --s2: 60%;
+  }
+  .mosaic-heading {
+    font-size: 4rem;
+  }
+  .mosaic-window {
+    --photo-w: 65cqw;
+    --photo-h: 61cqh;
+    --copy-w: calc(62cqw - 2.5rem);
+  }
+  .mosaic-medix {
+    --photo-h: 76cqh;
+    --shift: 2.4rem;
+    inset: 0 auto auto 0;
+    width: calc(var(--s0) - var(--gap) / 2);
+    height: calc(var(--s2) - var(--gap) / 2);
+  }
+  .mosaic-neurovision {
+    inset: 0 0 auto calc(var(--s0) + var(--gap) / 2);
+    height: calc(var(--s2) - var(--gap) / 2);
+  }
+  .mosaic-lantern {
+    inset: calc(var(--s2) + var(--gap) / 2) auto 0 0;
+    width: calc(var(--s1) - var(--gap) / 2);
+    height: auto;
+  }
+  .mosaic-istichara {
+    inset: calc(var(--s2) + var(--gap) / 2) 0 0 calc(var(--s1) + var(--gap) / 2);
+  }
+}
+@media (min-width: 1024px) {
+  .mosaic {
+    --s0: 41.5%;
+    --s1: 54%;
+    --s2: 20.4%;
+    --s3: 70%;
+    position: relative;
+    container-type: size;
+    height: clamp(33rem, 72svh, 39rem);
+  }
+  .mosaic-board {
+    position: static;
+    display: contents;
+  }
+  .mosaic-title {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: calc(var(--s0) - var(--gap) / 2);
+    height: calc(var(--s1) - var(--gap) / 2);
+    overflow: hidden;
+    contain: strict;
+    padding: 1.5rem 1.75rem;
+    border-radius: 1.25rem;
+    background: var(--paper-2);
+  }
+  .mosaic-heading {
+    margin-top: 0.6rem;
+    font-size: min(4.1cqw, 3.6rem);
+    white-space: nowrap;
+  }
+  .mosaic-lead {
+    position: absolute;
+    left: 1.75rem;
+    bottom: 1.4rem;
+    width: calc(41cqw - 4rem);
+    max-width: 27rem;
+    margin: 0;
+    font-size: clamp(0.95rem, 1.25cqw, 1.0625rem);
+    line-height: 1.5;
+  }
+  .mosaic-window {
+    --photo-w: 59.5cqw;
+    --photo-h: 72cqh;
+    --copy-w: calc(38cqw - 2.5rem);
+  }
+  .mosaic-medix {
+    /* keeps the man in the middle of the photo at every width */
+    --photo-h: max(43cqw, 74cqh);
+    --shift: 3.75rem;
+    inset: 0 0 auto calc(var(--s0) + var(--gap) / 2);
+    height: calc(var(--s3) - var(--gap) / 2);
+  }
+  .mosaic-neurovision {
+    inset: calc(var(--s3) + var(--gap) / 2) 0 0 calc(var(--s0) + var(--gap) / 2);
+    height: auto;
+  }
+  .mosaic-lantern,
+  .mosaic-istichara {
+    --photo-w: 46cqw;
+    --photo-h: 60cqh;
+  }
+  .mosaic-lantern {
+    inset: calc(var(--s1) + var(--gap) / 2) auto 0 0;
+    width: calc(var(--s2) - var(--gap) / 2);
+    height: auto;
+  }
+  .mosaic-istichara {
+    inset: calc(var(--s1) + var(--gap) / 2) auto 0 calc(var(--s2) + var(--gap) / 2);
+    width: calc(var(--s0) - var(--s2) - var(--gap));
+  }
+  .mosaic-name {
+    font-size: clamp(0.85rem, 1.4cqw, 1.2rem);
+  }
+  .mosaic-tagline {
+    font-size: clamp(0.8rem, 1.1cqw, 0.95rem);
+  }
+}
+.mosaic-title {
+  position: relative;
+}
+.mosaic-pause {
+  position: absolute;
+  right: -0.5rem;
+  top: -0.7rem;
+  display: flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--ink-soft);
+  transition: color 0.25s, background-color 0.25s;
+}
+.mosaic-pause:hover {
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+}
+@media (min-width: 1024px) {
+  .mosaic-title {
+    position: absolute;
+  }
+  .mosaic-pause {
+    right: 0.6rem;
+    top: 0.6rem;
+  }
+}
+@media (max-width: 639px), (min-width: 1024px) and (max-width: 1239px) {
+  .mosaic-copy {
+    --more: 8.75rem;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1239px) {
+  .mosaic-window {
+    --copy-w: calc(38cqw - 2rem);
+  }
+  .mosaic-copy {
+    left: 1rem;
+  }
+  .mosaic-tagline {
+    letter-spacing: -0.01em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mosaic-photo,
+  .mosaic-shade,
+  .mosaic-name,
+  .mosaic-more {
+    transition: none !important;
+  }
+}
+
+/* Entrance: every window unfolds from the point where they all meet. --from is that corner, as a closed inset. */
+.mosaic-window {
+  --from: inset(0 100% 0 0 round 1.25rem);
+}
+.mosaic-neurovision {
+  --wait: 0.1s;
+}
+.mosaic-lantern {
+  --wait: 0.2s;
+}
+.mosaic-istichara {
+  --wait: 0.3s;
+}
+[data-enter="wait"] .mosaic-window {
+  clip-path: var(--from);
+}
+[data-enter="wait"] .mosaic-copy {
+  opacity: 0;
+}
+[data-enter="go"] .mosaic-window {
+  animation: mosaic-unfold 1.25s cubic-bezier(0.19, 1, 0.22, 1) var(--wait, 0s) backwards;
+}
+[data-enter="go"] .mosaic-photo img {
+  animation: mosaic-settle 1.7s cubic-bezier(0.19, 1, 0.22, 1) var(--wait, 0s) backwards;
+}
+[data-enter="go"] .mosaic-copy {
+  animation: mosaic-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--wait, 0s) + 0.5s) backwards;
+}
+.mosaic-title[data-enter="wait"] > * {
+  opacity: 0;
+}
+.mosaic-title[data-enter="go"] > * {
+  animation: mosaic-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards;
+}
+.mosaic-title[data-enter="go"] > :nth-child(2) {
+  animation-delay: 0.33s;
+}
+.mosaic-title[data-enter="go"] > :nth-child(n + 3) {
+  animation-delay: 0.45s;
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .mosaic-medix {
+    --from: inset(100% 0 0 100% round 1.25rem);
+  }
+  .mosaic-neurovision {
+    --from: inset(100% 100% 0 0 round 1.25rem);
+  }
+  .mosaic-lantern {
+    --from: inset(0 0 100% 100% round 1.25rem);
+  }
+  .mosaic-istichara {
+    --from: inset(0 100% 100% 0 round 1.25rem);
+  }
+}
+@media (min-width: 1024px) {
+  .mosaic-title {
+    --from: inset(100% 0 0 100% round 1.25rem);
+  }
+  .mosaic-title[data-enter="wait"] {
+    clip-path: var(--from);
+  }
+  .mosaic-title[data-enter="go"] {
+    animation: mosaic-unfold 1.25s cubic-bezier(0.19, 1, 0.22, 1) backwards;
+  }
+  .mosaic-medix {
+    --from: inset(100% 100% 0 0 round 1.25rem);
+    --wait: 0.08s;
+  }
+  .mosaic-neurovision {
+    --from: inset(0 100% 100% 0 round 1.25rem);
+    --wait: 0.18s;
+  }
+  .mosaic-istichara {
+    --from: inset(0 0 100% 100% round 1.25rem);
+    --wait: 0.26s;
+  }
+  .mosaic-lantern {
+    --from: inset(0 0 100% 100% round 1.25rem);
+    --wait: 0.36s;
+  }
+}
+@keyframes mosaic-unfold {
+  from {
+    clip-path: var(--from);
+  }
+  to {
+    clip-path: inset(0 round 1.25rem);
+  }
+}
+@keyframes mosaic-settle {
+  from {
+    scale: 1.3;
+  }
+}
+@keyframes mosaic-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+}
