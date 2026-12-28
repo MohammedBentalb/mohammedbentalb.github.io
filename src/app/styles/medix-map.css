@@ -1,0 +1,77 @@
+/* The Medix board: a paper map drawn in oxblood, with the services on it and a terminal beside. */
+.medix-board {
+  --wire: #8e2433;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 1.5rem 1.25rem;
+  border-radius: 1rem;
+  background: linear-gradient(155deg, #eae1d6, #e1d6c9);
+}
+.dark .medix-board {
+  --wire: #c25c6d;
+  background: linear-gradient(155deg, #241a1c, #1c1416);
+}
+/* The services as hills on one map; the lines close around each of them and meet in between. */
+.medix-board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* tone on tone, like a pattern pressed into the paper; oxblood is kept for the links */
+  background: #a58c6e;
+  -webkit-mask: url("../../assets/relief.svg") center / cover no-repeat;
+  mask: url("../../assets/relief.svg") center / cover no-repeat;
+  opacity: 0.42;
+}
+@media (max-width: 767px) {
+  .medix-board::before {
+    -webkit-mask-size: 1100px;
+    -webkit-mask-repeat: repeat-y;
+    mask-size: 1100px;
+    mask-repeat: repeat-y;
+    opacity: 0.36;
+  }
+}
+@media (min-width: 768px) {
+  .medix-board {
+    padding: 2.5rem;
+  }
+}
+.dark .medix-board::before {
+  background: #a08a74;
+  opacity: 0.2;
+}
+.medix-packet {
+  filter: drop-shadow(0 0 7px rgb(142 36 51 / 0.45));
+}
+.medix-terminal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 35rem;
+  border-radius: 0.75rem;
+  background: #0f0a0b;
+  box-shadow: 0 0 0 1px rgb(241 236 228 / 0.1), 0 24px 48px -26px rgb(22 17 18 / 0.55);
+}
+.medix-cursor {
+  width: 0.5rem;
+  height: 0.95rem;
+  background: rgb(241 236 228 / 0.55);
+  animation: cursor-blink 1.2s steps(2, jump-none) infinite;
+}
+@keyframes cursor-blink {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .medix-cursor {
+    animation: none;
+  }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .medix-terminal {
+    min-height: 23rem;
+  }
+}
