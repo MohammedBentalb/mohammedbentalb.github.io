@@ -1,0 +1,125 @@
+/* ---------- case-study hero: photo with a paper tab cut out of its lower right ---------- */
+.case-hero {
+  --r: 1.25rem;
+  --foot: #1d090e; /* wine-black the photo sinks into */
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--foot);
+  color: #f6efe6;
+}
+.dark .case-hero {
+  --foot: #2a0e16; /* lifted, so the cut still shows against near-black paper */
+}
+.case-hero-shade {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -10;
+  height: 62%;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--foot) 28%, color-mix(in srgb, var(--foot) 62%, transparent) 58%, transparent);
+}
+.case-hero-copy {
+  padding: 54svh 1.25rem 1.5rem;
+}
+.case-hero-title {
+  margin-top: 0.75rem;
+  font-size: min(13rem, calc((100vw - 5rem) / var(--n)));
+}
+.case-hero-tagline {
+  margin-top: 1rem;
+}
+.case-hero-tab {
+  position: relative;
+  margin: 0 -1px -1px 1.25rem;
+  padding: 1.5rem 1.25rem 0.5rem 1.5rem;
+  border-top-left-radius: var(--r);
+  background: var(--paper) url("../../assets/paper-light.webp") 0 0 / 160px;
+  color: var(--ink);
+}
+.dark .case-hero-tab {
+  background-image: url("../../assets/paper-dark.webp");
+}
+/* The two concave corners: photo-coloured quarter circles are left, paper fills the rest. */
+.case-hero-tab::before,
+.case-hero-tab::after {
+  content: "";
+  position: absolute;
+  width: var(--r);
+  height: var(--r);
+  background: inherit;
+  -webkit-mask: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.5px), #000 var(--r));
+  mask: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.5px), #000 var(--r));
+}
+.case-hero-tab::after {
+  right: 0;
+  bottom: calc(100% - 1px);
+}
+.case-hero-tab::before {
+  display: none;
+  right: calc(100% - 1px);
+  bottom: 0;
+}
+.case-hero-repo {
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  padding-inline: 1rem;
+  border: 1px solid color-mix(in oklab, var(--ink) 28%, transparent);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+}
+.case-hero-repo:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+@media (min-width: 768px) {
+  .case-hero {
+    --r: 1.75rem;
+    --tab-h: 13.5rem;
+    --tab-w: min(34rem, 58%);
+    min-height: max(38rem, 94svh);
+  }
+  .case-hero-copy {
+    margin-top: auto;
+    padding: 6rem 2.5rem 0;
+  }
+  .case-hero-tagline {
+    display: flex;
+    height: var(--tab-h);
+    max-width: calc(100% - var(--tab-w) - 1rem);
+    margin-top: 1.75rem;
+    padding-bottom: 2.5rem;
+    align-items: flex-end;
+  }
+  .case-hero-tab {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: var(--tab-w);
+    min-height: var(--tab-h);
+    margin: 0;
+    padding: 2rem 2.5rem 0.5rem 2.25rem;
+  }
+  .case-hero-tab::before {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-hero-repo {
+    transition: none;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .case-hero {
+    --tab-h: 15.5rem;
+  }
+}
+.case-hero-copy a:focus-visible {
+  outline: 2px solid #f1ece4;
+  outline-offset: 4px;
+}

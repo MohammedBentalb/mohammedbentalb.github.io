@@ -1,0 +1,453 @@
+/* ---------- case-study page, under the photo ---------- */
+.case-lead {
+  max-width: 21ch;
+  font-size: clamp(2.1rem, 4.4vw, 4rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+/* a few words underlined by pen */
+.case-marked {
+  position: relative;
+  white-space: nowrap;
+}
+.case-marked svg {
+  position: absolute;
+  left: 0;
+  bottom: -0.14em;
+  width: 100%;
+  height: 0.24em;
+  overflow: visible;
+}
+.case-marked path,
+.scene-pen {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.case-marked path {
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* the drawing: a sheet of paper lying a little askew */
+.scene {
+  --sheet: #f8f4ed;
+  width: 100%;
+  max-width: 35rem;
+  margin-inline: auto;
+  rotate: 1.4deg;
+  border-radius: 0.4rem;
+  background: var(--sheet);
+  box-shadow: 0 1px 2px rgb(22 17 18 / 0.1), 0 30px 50px -34px rgb(22 17 18 / 0.5);
+}
+.dark .scene {
+  --sheet: #1e1719;
+}
+.scene > svg {
+  display: block;
+  width: 100%;
+}
+.scene-name {
+  fill: currentColor;
+  font-size: 18px;
+  font-weight: 500;
+}
+.scene-hand,
+.scene em,
+.scene-brief li,
+.scene-note {
+  color: var(--accent);
+  fill: var(--accent);
+  font-family: var(--font-hand), cursive;
+  font-size: 25px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.scene-line,
+.scene-tick,
+.scene-ink {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.scene-line {
+  opacity: 0.4;
+}
+.scene-tick {
+  opacity: 0.8;
+}
+.scene-ink {
+  fill: var(--sheet);
+  stroke-width: 2;
+}
+.scene-strong {
+  stroke-width: 4;
+}
+.scene-heavy {
+  fill: var(--accent);
+}
+.scene-light {
+  fill: var(--sheet);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.scene-beam {
+  transform: rotate(-10deg);
+}
+.scene-pan {
+  transform: rotate(10deg);
+}
+
+/* Lantern: --col is the width of one column, which is also how far a swapped value travels */
+.scene-table {
+  --col: 7.5rem;
+  padding: 1.6rem 1.75rem 1.1rem;
+  font-family: var(--font-mono), monospace;
+}
+.scene-table p {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--col) var(--col) minmax(0, 1fr);
+  align-items: center;
+  min-height: 3.1rem;
+  border-bottom: 1px solid var(--line);
+}
+.scene-table p:first-child {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+.scene-table [data-fix="strike"] span {
+  color: var(--ink-soft);
+}
+.scene-table svg {
+  position: absolute;
+  overflow: visible;
+}
+.scene-table [data-fix="swap"] svg {
+  left: 1.7rem;
+  width: calc(var(--col) - 1.2rem);
+}
+.scene-table [data-fix="strike"] svg {
+  left: -0.4rem;
+  width: calc(var(--col) + 3.6rem);
+  height: 1.2rem;
+}
+.scene-table em {
+  font-size: 1.5rem;
+}
+.scene-table small {
+  display: block;
+  padding-top: 0.9rem;
+  color: var(--ink-soft);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.8rem;
+}
+
+.scene-brief {
+  padding: 2.1rem 2.2rem 2rem;
+  font-family: var(--font-mono), monospace;
+  line-height: 1.7;
+}
+.scene-rule {
+  margin-top: 1.3rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+.scene-rule span {
+  position: relative;
+  display: inline-block;
+}
+.scene-rule svg {
+  position: absolute;
+  inset: -0.55rem -1rem;
+  width: calc(100% + 2rem);
+  height: calc(100% + 1.1rem);
+  overflow: visible;
+}
+.scene-note {
+  margin-top: 1.9rem;
+}
+.scene-brief ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 1rem;
+  margin-top: 0.7rem;
+}
+.scene-brief li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.scene-brief li svg {
+  flex: none;
+  width: 1.25rem;
+}
+
+@media (max-width: 479px) {
+  .scene-table {
+    --col: 5.3rem;
+    padding-inline: 1rem;
+  }
+  .scene-table p:first-child {
+    font-size: 0.62rem;
+    letter-spacing: -0.03em;
+  }
+  .scene-table em {
+    font-size: 1.15rem;
+  }
+  .scene-brief {
+    padding: 1.6rem 1.4rem;
+  }
+}
+
+/* it draws itself once */
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-arrive="wait"] {
+    opacity: 0;
+  }
+  .scene[data-arrive="go"] {
+    animation: scene-lay 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  [data-arrive="go"] :is(.scene-line, .scene-pen) {
+    stroke-dasharray: 1;
+    animation: scene-draw 0.7s cubic-bezier(0.5, 0, 0.2, 1) var(--d, 0.15s) backwards;
+  }
+  [data-arrive="go"] .scene-tick {
+    animation: scene-show 0.2s var(--d) backwards;
+  }
+  [data-arrive="go"] .scene-late {
+    animation: note-write 0.6s ease-out var(--d) backwards;
+  }
+  [data-arrive="go"] :is(.scene-beam, .scene-pan) {
+    animation: scene-level 1.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.5s backwards;
+  }
+  [data-arrive="go"] [data-fix="swap"] span {
+    animation: scene-swap 0.7s cubic-bezier(0.5, 0, 0.2, 1) 1.1s backwards;
+  }
+  [data-fix="swap"] span + span {
+    --way: -1;
+  }
+}
+@keyframes scene-lay {
+  from {
+    opacity: 0;
+    translate: 0 2.5rem;
+    rotate: 5deg;
+  }
+}
+@keyframes scene-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes scene-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes scene-level {
+  from {
+    transform: rotate(0);
+  }
+}
+@keyframes scene-swap {
+  from {
+    translate: calc(var(--col) * var(--way, 1)) 0;
+  }
+}
+
+/* what I built: the pieces beside a photo that stays while the list is read */
+.case-photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 1.5rem;
+}
+.case-piece {
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  border-top: 1px solid var(--line);
+  padding-block: 1.4rem 1.5rem;
+}
+.case-piece::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: var(--accent);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.case-piece dt {
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  transition: color 0.3s, translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.case-piece dd {
+  max-width: 58ch;
+  color: var(--ink-soft);
+  line-height: 1.625;
+}
+@media (hover: hover) {
+  .case-piece:hover::before {
+    scale: 1;
+  }
+  .case-piece:hover dt {
+    color: var(--accent);
+    translate: 0.4rem 0;
+  }
+}
+@media (min-width: 768px) {
+  .case-piece {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .case-photo {
+    position: sticky;
+    top: 6.5rem;
+    height: min(74svh, 40rem);
+    aspect-ratio: auto;
+  }
+}
+
+/* the foot of the page: the projects before and after, as two small prints on the paper */
+.case-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 1rem 1.25rem 4rem;
+}
+.case-nav-link {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  min-width: 0;
+}
+.case-nav-link[data-way="next"] {
+  align-items: flex-end;
+  border-left: 1px solid var(--line);
+  text-align: right;
+}
+.case-nav-print {
+  flex: none;
+  width: 6.75rem;
+  border-radius: 0.2rem;
+  background: #fbf8f2;
+  padding: 0.4rem 0.4rem 1.3rem;
+  box-shadow: 0 1px 2px rgb(22 17 18 / 0.16), 0 18px 28px -18px rgb(22 17 18 / 0.5);
+  rotate: -4deg;
+  transition: rotate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.6s;
+}
+[data-way="next"] .case-nav-print {
+  rotate: 4deg;
+}
+.dark .case-nav-print {
+  background: #d9cfc3;
+}
+.case-nav-print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 6;
+  object-fit: cover;
+}
+.case-nav-words {
+  display: grid;
+  min-width: 0;
+}
+.case-nav-way {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--accent);
+  font-family: var(--font-hand), cursive;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.case-nav-way svg {
+  width: 2.2rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-way="previous"] .case-nav-way svg {
+  order: -1;
+  scale: -1 1;
+}
+[data-way="next"] .case-nav-way {
+  justify-content: flex-end;
+}
+.case-nav-name {
+  margin-top: 0.5rem;
+  font-size: clamp(1.35rem, 4vw, 3.25rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  transition: color 0.3s;
+}
+.case-nav-line {
+  margin-top: 0.3rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.case-nav-link:focus-visible {
+  outline-offset: 0.6rem;
+}
+@media (hover: hover) {
+  .case-nav-link:hover .case-nav-print {
+    rotate: 0deg;
+    translate: 0 -0.4rem;
+    box-shadow: 0 1px 2px rgb(22 17 18 / 0.16), 0 28px 36px -20px rgb(22 17 18 / 0.55);
+  }
+  .case-nav-link:hover .case-nav-name {
+    color: var(--accent);
+  }
+  .case-nav-link[data-way="previous"]:hover svg {
+    translate: -0.35rem 0;
+  }
+  .case-nav-link[data-way="next"]:hover svg {
+    translate: 0.35rem 0;
+  }
+}
+@media (min-width: 768px) {
+  .case-nav {
+    padding: 1rem 2.5rem 5rem;
+  }
+  .case-nav-link {
+    flex-direction: row;
+    align-items: center;
+    gap: 2.25rem;
+    padding-block: 1.5rem;
+  }
+  .case-nav-link[data-way="next"] {
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+  .case-nav-print {
+    width: 8.75rem;
+  }
+  .case-nav-way {
+    font-size: 1.75rem;
+  }
+}
