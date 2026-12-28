@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 
+import { Providers } from "@/components/providers/providers";
 import { SITE_URL, site } from "@/content/site";
 import { personJsonLd } from "@/lib/json-ld";
 import "./globals.css";
@@ -93,9 +94,15 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
+const TRANSITION_BOOT = `(function(){try{var h=document.documentElement,s=sessionStorage;if(matchMedia("(prefers-reduced-motion: reduce)").matches){s.removeItem("curtain");return}if(s.getItem("curtain")==="1"){h.dataset.curtain="cover";h.dataset.transitioning="true";s.removeItem("curtain")}}catch(e){}})()`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mono.variable} ${hand.variable}`}>
+      <head>
+        {/* Runs before first paint: decides whether this page load arrives under the curtain. */}
+        <script dangerouslySetInnerHTML={{ __html: TRANSITION_BOOT }} />
+      </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd()) }} />
         <a
@@ -104,7 +111,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Skip to content
         </a>
-        <main id="main">{children}</main>
+        <Providers>
+          <main id="main">{children}</main>
+        </Providers>
       </body>
     </html>
   );
