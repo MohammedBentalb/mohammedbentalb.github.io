@@ -1,8 +1,11 @@
 "use client";
 
+import { useRef } from "react";
+
 import en from "@/assets/cv-en.webp";
 import fr from "@/assets/cv-fr.webp";
 import { site } from "@/content/site";
+import { useArrive } from "@/lib/use-arrive";
 
 export type CvLang = keyof typeof site.cv;
 
@@ -10,8 +13,11 @@ const pages = { en, fr } satisfies Record<CvLang, { src: string; width: number; 
 
 /** The two CVs as real pages lying on the desk. The chosen language is on top; the other peeks out and can be picked. */
 export function CvSheets({ lang, onPick }: { lang: CvLang; onPick: (lang: CvLang) => void }) {
+  const desk = useRef<HTMLDivElement>(null);
+  useArrive(desk);
+
   return (
-    <div className="cv-sheets">
+    <div ref={desk} className="cv-sheets">
       {(Object.keys(pages) as CvLang[]).map((key) => {
         const page = pages[key];
         const top = key === lang;

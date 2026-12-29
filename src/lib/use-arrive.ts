@@ -45,7 +45,7 @@ function moving(section: Element) {
 }
 
 /*
-  On a section (it holds a .think-line) this runs the steps above. On a part inside one, the part waits for
+  On a section (it holds a [data-arrive-title]) this runs the steps above. On a part inside one, the part waits for
   the title of its section, then opens in its turn, or later, when it is scrolled into view.
 */
 export function useArrive(ref: RefObject<HTMLElement | null>, { amount = 0.22, onArrive }: { amount?: number; onArrive?: () => void } = {}) {
@@ -61,8 +61,8 @@ export function useArrive(ref: RefObject<HTMLElement | null>, { amount = 0.22, o
       return;
     }
     el.dataset.arrive = "wait";
-    const title = el.querySelector(".think-line");
-    const thread = title?.querySelector(".think-thread");
+    const title = el.querySelector("[data-arrive-title]");
+    const thread = title?.querySelector("[data-arrive-thread]");
     const section = title ? null : el.closest<HTMLElement>("section");
     const stop = new AbortController();
     const { signal } = stop;
@@ -127,7 +127,8 @@ export function useArrive(ref: RefObject<HTMLElement | null>, { amount = 0.22, o
         "animationend",
         (event) => {
           if (event.animationName === "think-fall") el.dataset.hit = "true";
-          else if (event.animationName === "think-slide") arrive();
+          // a case study draws its line and raises its name in one movement, so the landing is enough
+          else if (event.animationName === "think-slide" || event.animationName === "case-fall") arrive();
         },
         { signal },
       );
@@ -156,7 +157,7 @@ export function useArrive(ref: RefObject<HTMLElement | null>, { amount = 0.22, o
       section?.addEventListener(
         HIT,
         () => {
-          const line = section.querySelector(".think-line")!.getBoundingClientRect().bottom;
+          const line = section.querySelector("[data-arrive-title]")!.getBoundingClientRect().bottom;
           const wait = AFTER_TITLE + Math.min(WAVE_MAX, Math.max(0, el.getBoundingClientRect().top - line) / WAVE);
           timer = window.setTimeout(() => {
             timer = 0;

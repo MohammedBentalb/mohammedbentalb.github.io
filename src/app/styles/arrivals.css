@@ -1,0 +1,128 @@
+/*
+  How the sections after the case studies come in. data-arrive is set by lib/use-arrive.ts: "wait" while a
+  part is still below the screen, "go" once it is reached. Without it everything is in place.
+*/
+.rise-line,
+.rise-line > span:not(.flex) {
+  display: block;
+}
+.reveal[data-arrive="wait"],
+.tool-row[data-arrive="wait"],
+.stack-line[data-arrive="wait"],
+.path-row[data-arrive="wait"] > p,
+.path-row[data-arrive="wait"] .path-stop > *,
+.cv-sheets[data-arrive="wait"] .cv-sheet {
+  opacity: 0;
+}
+
+/* a title rises line by line, what belongs to it follows */
+.reveal[data-arrive="go"] .rise-line {
+  animation: arrive-edge 1.3s linear;
+}
+.reveal[data-arrive="go"] .rise-line > span {
+  animation: rise-up 1s cubic-bezier(0.19, 1, 0.22, 1) calc(0.05s + var(--i) * 0.13s) backwards;
+}
+.reveal[data-arrive="go"] .rise-late {
+  animation: arrive-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(0.35s + var(--i, 0) * 0.08s) backwards;
+}
+@keyframes rise-up {
+  from {
+    translate: 0 105%;
+  }
+}
+
+/* the stack: the dot runs down the line between the halves, the tools pop in row by row */
+.stack-line[data-arrive="go"] {
+  animation: case-run 0.9s cubic-bezier(0.45, 0.05, 0.3, 1) backwards;
+  transform-origin: top;
+}
+.stack-line[data-arrive="go"] + .stack-dot {
+  animation: stack-dot 0.75s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+.stack-line[data-arrive="wait"] + .stack-dot {
+  opacity: 0;
+}
+@keyframes stack-dot {
+  from {
+    top: 0;
+  }
+}
+.tool-row[data-arrive="go"] {
+  animation: board-fade 0.4s ease-out backwards;
+}
+.tool-row[data-arrive="go"] .tool-chip {
+  animation: chip-pop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) calc(0.12s + var(--k, 0) * 0.055s) backwards;
+}
+.tool-chip:nth-child(2) { --k: 1; }
+.tool-chip:nth-child(3) { --k: 2; }
+.tool-chip:nth-child(4) { --k: 3; }
+.tool-chip:nth-child(5) { --k: 4; }
+.tool-chip:nth-child(6) { --k: 5; }
+.tool-chip:nth-child(n + 7) { --k: 6; }
+@keyframes chip-pop {
+  from {
+    opacity: 0;
+    scale: 0.7;
+    translate: -0.5rem 0;
+  }
+}
+
+/* the path: a stop lights up, then its place is written, then what I did there */
+.path-row[data-arrive="wait"] .path-stop::after {
+  scale: 0;
+}
+.path-row[data-arrive="go"] .path-stop::after {
+  animation: stop-light 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.path-row[data-arrive="go"] > p:first-child {
+  animation: arrive-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards;
+}
+.path-row[data-arrive="go"] .path-stop > * {
+  animation: arrive-wipe 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+}
+.path-row[data-arrive="go"] .path-stop > p {
+  animation-delay: 0.32s;
+}
+.path-row[data-arrive="go"] > p:last-child {
+  animation: arrive-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s backwards;
+}
+@keyframes stop-light {
+  from {
+    scale: 0;
+  }
+}
+
+/* the two pages of the CV are dropped on the desk, the one on top last */
+.cv-sheets[data-arrive="go"] .cv-sheet {
+  animation: sheet-drop 0.95s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+.cv-sheets[data-arrive="go"] .cv-sheet:first-child {
+  animation-delay: 0.22s;
+}
+@keyframes sheet-drop {
+  from {
+    opacity: 0;
+    translate: 22% 45%;
+    rotate: 13deg;
+  }
+}
+
+/* the ways to reach me, one after the other */
+.reveal[data-arrive="go"] .contact-ways > * {
+  animation: arrive-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.45s backwards;
+}
+.reveal[data-arrive="go"] .contact-ways > :nth-child(2) {
+  animation-delay: 0.54s;
+}
+.reveal[data-arrive="go"] .contact-ways > :nth-child(3) {
+  animation-delay: 0.63s;
+}
+.reveal[data-arrive="go"] .contact-ways > :nth-child(4) {
+  animation-delay: 0.72s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-arrive] :is(.rise-line, .rise-line > span, .rise-late, .tool-chip, .cv-sheet, .contact-ways > *) {
+    animation: none !important;
+  }
+}

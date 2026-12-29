@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { DragScroll } from "@/components/drag-scroll";
 import { AnimatePresence, m } from "motion/react";
 
+import { useArrive } from "@/lib/use-arrive";
 import { cn } from "@/lib/utils";
 import { GlowFrame, TryHint } from "@/components/interactive-hint";
 
@@ -69,6 +70,8 @@ export function IsticharaPeek() {
   const [active, setActive] = useState<NoteId>("container");
   const [explored, setExplored] = useState(false);
   const note = notes[active];
+  const root = useRef<HTMLDivElement>(null);
+  useArrive(root);
 
   function show(id: NoteId) {
     setActive(id);
@@ -76,7 +79,7 @@ export function IsticharaPeek() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-14 [&>*]:min-w-0">
+    <div ref={root} className="piece-code grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-14 [&>*]:min-w-0">
       <div className="relative">
         <TryHint done={explored} arrow="down-right" floating>
           <span className="[@media(hover:hover)]:hidden">tap the highlighted code</span>
@@ -87,7 +90,7 @@ export function IsticharaPeek() {
           <pre className="w-max min-w-full p-5 font-mono text-[0.8rem] leading-[1.9] text-white/60 md:text-[0.88rem]">
             <code>
               {code.map((line, i) => (
-                <span key={i} className="block min-h-[1lh]">
+                <span key={i} className="piece-line block min-h-[1lh]" style={{ "--i": i } as React.CSSProperties}>
                   {line.map((seg, j) =>
                     typeof seg === "string" ? (
                       <span key={j}>{seg}</span>
@@ -117,7 +120,7 @@ export function IsticharaPeek() {
           </DragScroll>
         </GlowFrame>
       </div>
-      <div aria-live="polite" className="lg:pt-6">
+      <div aria-live="polite" className="piece-late lg:pt-6">
         <AnimatePresence mode="wait">
           <m.div
             key={active}

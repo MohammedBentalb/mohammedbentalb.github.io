@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, m } from "motion/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { animate, AnimatePresence, m } from "motion/react";
 
+import { useArrive } from "@/lib/use-arrive";
 import { cn } from "@/lib/utils";
 import { GlowFrame, TryHint } from "@/components/interactive-hint";
 
@@ -49,24 +50,40 @@ const stages: Stage[] = [
   },
 ];
 
+/** Where the scan line rests, in percent. */
+const REST = 58;
+
 function ScanReveal() {
-  const [scan, setScan] = useState(58);
+  const [scan, setScan] = useState(REST);
   const [touched, setTouched] = useState(false);
   const scanBox = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const start = useRef<{ x: number; y: number; sideways: boolean } | null>(null);
+
+  // As it arrives, the line crosses the whole scan once, finds the tumour, and comes back to rest.
+  const figure = useRef<HTMLElement>(null);
+  const sweep = useRef<{ stop: () => void } | null>(null);
+  useArrive(figure, {
+    amount: 0.35,
+    onArrive: () => {
+      if (figure.current?.dataset.arrive !== "go") return;
+      sweep.current = animate(0, [0, 100, REST], { duration: 2.4, times: [0, 0.6, 1], ease: "easeInOut", onUpdate: (v) => setScan(Math.round(v * 10) / 10) });
+    },
+  });
+  useEffect(() => () => sweep.current?.stop(), []);
 
   // The scan line follows the pointer. On phones the box only claims sideways drags
   // (touch-action: pan-y), so a vertical swipe over it still scrolls the page.
   const moveTo = (clientX: number) => {
     const r = scanBox.current?.getBoundingClientRect();
     if (!r) return;
+    sweep.current?.stop();
     setScan(Math.round(Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100))));
     setTouched(true);
   };
 
   return (
-    <figure className="relative">
+    <figure ref={figure} className="piece-scan relative">
       <TryHint done={touched} arrow="down-right" floating>
         drag the scan line
       </TryHint>
@@ -139,6 +156,7 @@ function ScanReveal() {
             data-press={20}
             value={scan}
             onChange={(e) => {
+              sweep.current?.stop();
               setScan(Number(e.target.value));
               setTouched(true);
             }}
@@ -158,9 +176,11 @@ function ScanReveal() {
 function Stages({ code }: { code: ReactNode }) {
   const [active, setActive] = useState(3);
   const stage = stages[active];
+  const root = useRef<HTMLDivElement>(null);
+  useArrive(root);
 
   return (
-    <div className="relative flex flex-col">
+    <div ref={root} className="piece-stages relative flex flex-col">
       <TryHint arrow="down-right" floating className="mb-4 lg:mb-1">
         click a number to see each step
       </TryHint>
@@ -169,7 +189,7 @@ function Stages({ code }: { code: ReactNode }) {
         aria-label="Models, in the order they were built"
       >
         {stages.map((s, i) => (
-          <li key={s.name}>
+          <li key={s.name} style={{ "--i": i } as React.CSSProperties}>
             <button
               type="button"
               onClick={() => setActive(i)}
@@ -197,7 +217,7 @@ function Stages({ code }: { code: ReactNode }) {
         ))}
       </ol>
 
-      <div className="mt-8 min-h-44">
+      <div className="piece-late mt-8 min-h-44">
         <AnimatePresence mode="wait">
           <m.div
             key={active}
@@ -223,7 +243,7 @@ function Stages({ code }: { code: ReactNode }) {
         </AnimatePresence>
       </div>
 
-      <div className="mt-auto pt-8">
+      <div className="piece-late mt-auto pt-8">
         <p className="mb-3 text-ink">
           Then the gate. Any run can be trained, but only a better one becomes
           the champion:

@@ -45,7 +45,8 @@ export function CaseStudiesThread() {
         board.dataset.board = "go";
         eye.disconnect();
       },
-      { rootMargin: "0px 0px -22% 0px" },
+      // the root matters: inside a frame the margins are ignored without it. Above the screen counts as seen.
+      { root: document, rootMargin: "100000px 0px -22% 0px" },
     );
     open.current = () => {
       open.current = null;

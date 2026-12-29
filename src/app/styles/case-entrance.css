@@ -1,6 +1,6 @@
 /*
-  Medix opens where the thread lands: the dot rings, a hairline runs out to both sides, and the name
-  rises from under it. data-arrive and data-board are set by the thread; without them all is in place.
+  A case study opens where its thread lands: the dot rings, a hairline runs out to both sides, and the name
+  rises from under it. data-arrive and data-board are set by the scripts; without them all is in place.
 */
 .thread-end {
   position: relative;
@@ -31,10 +31,10 @@
   border-radius: 50%;
   translate: -50% -50%;
 }
-.thread-end[data-arrive="go"]::before {
+:is(.thread-end[data-arrive="go"], [data-arrive="go"] > .case-line .thread-end)::before {
   animation: thread-open 1.7s cubic-bezier(0.19, 1, 0.22, 1);
 }
-.thread-end[data-arrive="go"]::after {
+:is(.thread-end[data-arrive="go"], [data-arrive="go"] > .case-line .thread-end)::after {
   animation: thread-ring 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes thread-open {
@@ -59,6 +59,68 @@
   to {
     opacity: 0;
     scale: 1;
+  }
+}
+
+/* the short thread into the second, third and fourth case study: the line and its dot share one clock */
+.case-line {
+  --fall: 3.75rem;
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--fall);
+  pointer-events: none;
+}
+.case-line .thread-end {
+  position: absolute;
+  inset: auto 0 0;
+}
+.case-thread {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+}
+.case-thread > span {
+  position: absolute;
+  inset: 0;
+}
+.case-thread-line {
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  transform-origin: top;
+}
+.case-thread-rail {
+  translate: 0 100%;
+}
+.case-thread-rail span {
+  position: absolute;
+  top: -0.25rem;
+  left: calc(0.5px - 0.25rem);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+[data-arrive="wait"]:not([data-fall]) > .case-line {
+  opacity: 0;
+}
+[data-fall] > .case-line .case-thread-line {
+  animation: case-run 0.45s cubic-bezier(0.45, 0.05, 0.75, 0.6) backwards;
+}
+[data-fall] > .case-line .case-thread-rail {
+  animation: case-fall 0.45s cubic-bezier(0.45, 0.05, 0.75, 0.6) backwards;
+}
+@keyframes case-run {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes case-fall {
+  from {
+    translate: 0 0;
+  }
+}
+@media (min-width: 768px) {
+  .case-line {
+    --fall: 5.5rem;
   }
 }
 
@@ -173,6 +235,45 @@
   from {
     opacity: 0;
   }
+}
+/* Each demo comes in its own way. NeuroVision: the scan opens while its line crosses it, then the four steps. */
+.piece-scan[data-arrive="wait"],
+.piece-stages[data-arrive="wait"],
+.piece-dag[data-arrive="wait"],
+.piece-code[data-arrive="wait"] {
+  opacity: 0;
+}
+.piece-scan[data-arrive="go"] {
+  animation: arrive-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.piece-stages[data-arrive="go"] li[style] {
+  animation: arrive-wipe 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(0.1s + var(--i) * 0.16s) backwards;
+}
+:is(.piece-stages, .piece-code)[data-arrive="go"] .piece-late {
+  animation: arrive-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.75s backwards;
+}
+.piece-stages[data-arrive="go"] .piece-late ~ .piece-late {
+  animation-delay: 0.95s;
+}
+/* Lantern: the steps of the pipeline, in the order they run */
+.piece-dag[data-arrive="go"] {
+  animation: board-fade 0.5s ease-out backwards;
+}
+.piece-dag[data-arrive="go"] li {
+  animation: dag-step 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(0.15s + var(--i) * 0.14s) backwards;
+}
+@keyframes dag-step {
+  from {
+    opacity: 0;
+    translate: -1.5rem 0;
+  }
+}
+/* Istichara: the code writes itself, line by line */
+.piece-code[data-arrive="go"] {
+  animation: board-fade 0.4s ease-out backwards;
+}
+.piece-code[data-arrive="go"] .piece-line {
+  animation: arrive-wipe 0.5s cubic-bezier(0.4, 0, 0.3, 1) calc(0.2s + var(--i) * 0.055s) backwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .thread-end::before,

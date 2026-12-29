@@ -20,8 +20,8 @@ export function SectionLine({ id, lead, children, className }: { id: string; lea
     return () => eye.disconnect();
   }, []);
   return (
-    <div data-anchor className={cn("think-line", className)}>
-      <span ref={thread} aria-hidden="true" className="think-thread">
+    <div data-anchor data-arrive-title className={cn("think-line", className)}>
+      <span ref={thread} aria-hidden="true" data-arrive-thread className="think-thread">
         <span className="think-thread-line" />
         <span className="think-thread-pulse" />
         {/* a rail as long as the thread: moving it by percent keeps the fall on the compositor */}

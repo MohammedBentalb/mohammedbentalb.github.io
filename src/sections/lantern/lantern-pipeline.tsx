@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GlowFrame, TryHint } from "@/components/interactive-hint";
 import { useCalmMotion } from "@/lib/use-calm-motion";
+import { useArrive } from "@/lib/use-arrive";
 import { cn } from "@/lib/utils";
 
 type TaskState = "idle" | "running" | "success";
@@ -37,6 +38,8 @@ function Dag({ running, setRunning }: { running: boolean; setRunning: (value: bo
     tasks.map(() => "idle"),
   );
   const [started, setStarted] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useArrive(root);
   const here = useRef(true);
   useEffect(() => {
     here.current = true;
@@ -66,7 +69,7 @@ function Dag({ running, setRunning }: { running: boolean; setRunning: (value: bo
   const done = states.every((s) => s === "success");
 
   return (
-    <div>
+    <div ref={root} className="piece-dag">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <p className="font-mono text-sm text-ink-soft">
           mental_health_pipeline
@@ -94,6 +97,7 @@ function Dag({ running, setRunning }: { running: boolean; setRunning: (value: bo
           return (
             <li
               key={task.id}
+              style={{ "--i": i } as React.CSSProperties}
               className={cn(
                 "relative rounded-xl border p-3 transition-colors duration-300",
                 state === "idle" && "border-line",

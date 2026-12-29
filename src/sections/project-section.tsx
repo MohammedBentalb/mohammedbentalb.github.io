@@ -2,6 +2,7 @@ import Link from "@/components/transition/transition-link";
 
 import { ArrowRight } from "@/components/brand-mark";
 import { cn } from "@/lib/utils";
+import { ThreadArrival } from "@/sections/thread-arrival";
 import type { Project } from "@/content/projects";
 
 type ProjectSectionProps = {
@@ -20,7 +21,7 @@ type ProjectSectionProps = {
   order?: { index: number; total: number };
 };
 
-/** The first case study's name, letter by letter, so it can rise when the thread above lands on it. */
+/** A case study's name, letter by letter, so it can rise when the thread above lands on it. */
 function RisingTitle({ text }: { text: string }) {
   return (
     <>
@@ -43,8 +44,10 @@ export function ProjectSection({ project, children, decisions = 0, tone = "defau
       id={project.slug}
       aria-labelledby={showIntro ? headingId : undefined}
       aria-label={showIntro ? undefined : `${project.title} demo`}
-      className={cn("scroll-mt-16 text-ink", tone === "dark" && "dark bg-[#0a0708]")}
+      className={cn("relative scroll-mt-16 text-ink", tone === "dark" && "dark bg-[#0a0708]")}
     >
+      {/* the first one opens under the long thread of the page, see case-studies-thread.tsx */}
+      {order && order.index > 1 && <ThreadArrival />}
       <div className={cn("mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-32", !showIntro && "pt-10 md:pt-14")}>
         {showIntro && (
           <>
@@ -58,7 +61,7 @@ export function ProjectSection({ project, children, decisions = 0, tone = "defau
         </p>
         <header className="mt-6 grid gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] md:items-end [&>*]:min-w-0">
           <h2 id={headingId} className="font-display text-[10vw] uppercase leading-[0.92] md:text-[min(6vw,6rem)]">
-            {order?.index === 1 ? <RisingTitle text={project.title} /> : project.title}
+            {order ? <RisingTitle text={project.title} /> : project.title}
             <span className="arrive-tagline flex items-center gap-[0.25em] text-[0.42em] leading-tight">
               <ArrowRight className="size-[0.9em] text-accent" />
               {project.tagline}
