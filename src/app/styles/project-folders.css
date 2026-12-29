@@ -1,0 +1,143 @@
+/*
+  The chapters of "All projects": each one is a paper folder, its name written by hand on the tab.
+  The tab sits further right on each folder, like in a drawer (--at, from 0 to 1).
+*/
+.folder-tab {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: fit-content;
+  margin-left: calc(var(--at) * (100% - var(--tab-room)));
+  margin-bottom: -1px;
+  padding: 0.7rem 1.4rem 0.5rem;
+  border-radius: 0.9rem 0.9rem 0 0;
+  background: var(--sheet);
+  box-shadow: 0 -7px 14px -11px rgb(60 30 20 / 0.4);
+  color: var(--accent);
+  font-family: var(--font-hand), cursive;
+  font-size: 1.95rem;
+  font-weight: 600;
+  line-height: 1;
+}
+/* the feet of the tab curve into the sheet */
+.folder-tab::before,
+.folder-tab::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.folder-tab::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 0, transparent 0.78rem, var(--sheet) 0.8rem);
+}
+.folder-tab::after {
+  left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent 0.78rem, var(--sheet) 0.8rem);
+}
+.folder {
+  --tab-room: 11rem; /* what the last tab keeps for itself on the right */
+}
+.folder-sheet {
+  padding: 1.4rem 1.25rem 0.5rem;
+  border-radius: 1.1rem;
+  background: var(--sheet);
+  box-shadow: 0 1px 1px rgb(60 30 20 / 0.08), 0 22px 40px -26px rgb(60 30 20 / 0.45);
+}
+.folder[data-first] .folder-tab::before {
+  display: none;
+}
+.folder[data-first] .folder-sheet {
+  border-top-left-radius: 0;
+}
+.dark :is(.folder-tab, .folder-sheet) {
+  box-shadow: none;
+}
+.folder-count {
+  color: color-mix(in srgb, var(--saffron) 72%, var(--ink));
+  font-family: var(--font-hand), cursive;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+/* the drawing; on a phone the words run around it */
+.folder-sketch {
+  float: right;
+  width: 7rem;
+  margin: 0.1rem 0 0.6rem 1rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.folder-sketch .red {
+  stroke: var(--accent);
+  stroke-width: 1.9;
+}
+.folder-sketch .brass {
+  stroke: var(--saffron);
+}
+
+@media (min-width: 768px) {
+  .folder {
+    --tab-room: 17rem;
+  }
+  .folder-tab {
+    padding: 0.8rem 1.9rem 0.55rem;
+    font-size: 2.3rem;
+  }
+  .folder-sheet {
+    padding: 2rem 2.2rem 1rem;
+  }
+  .folder-sketch {
+    width: 9.5rem;
+    margin-top: -0.3rem;
+  }
+}
+
+/* arriving: the folder slides up on the desk, its name is written, then the pen draws */
+.folder[data-arrive="wait"] {
+  opacity: 0;
+}
+.folder[data-arrive="go"] {
+  animation: folder-in 1s cubic-bezier(0.19, 1, 0.22, 1) backwards;
+}
+.folder[data-arrive="go"] .folder-tab > span {
+  animation: arrive-wipe 0.75s cubic-bezier(0.4, 0, 0.3, 1) 0.15s backwards;
+}
+.folder[data-arrive="go"] .folder-sketch :is(path, circle) {
+  animation: pen-draw 0.45s cubic-bezier(0.5, 0, 0.3, 1) calc(0.3s + var(--i) * 0.07s) backwards;
+}
+.folder[data-arrive="go"] .folder-count {
+  animation: arrive-wipe 0.6s cubic-bezier(0.4, 0, 0.3, 1) 0.5s backwards;
+}
+@keyframes folder-in {
+  from {
+    opacity: 0;
+    translate: 0 4.5rem;
+  }
+}
+@keyframes pen-draw {
+  from {
+    opacity: 0;
+    stroke-dasharray: 1 1.2;
+    stroke-dashoffset: 1.02;
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dasharray: 1 1.2;
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder[data-arrive],
+  .folder[data-arrive] :is(.folder-tab > span, .folder-sketch *, .folder-count) {
+    animation: none !important;
+  }
+}

@@ -9,6 +9,7 @@
 :root {
   --paper: #f1ece4;
   --paper-2: #e6ded3;
+  --sheet: #f8f4ed; /* paper lying on the paper */
   --ink: #161112;
   --ink-soft: #685c54;
   --line: #1611121f;
@@ -23,6 +24,7 @@
   /* Softer than pure white on near-black: warm off-white text on a lifted, faintly wine-tinted dark. */
   --paper: #130e0f;
   --paper-2: #1e1719;
+  --sheet: #1e1719;
   --ink: #e4dbd0;
   --ink-soft: #a39589;
   --line: #e4dbd01c;

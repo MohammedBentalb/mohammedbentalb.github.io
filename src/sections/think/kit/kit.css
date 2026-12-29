@@ -2,11 +2,7 @@
 .think {
   --out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --move: cubic-bezier(0.7, 0, 0.2, 1);
-  --sheet: #f8f4ed; /* paper lying on the paper */
   overflow-x: clip;
-}
-.dark .think {
-  --sheet: #1e1719;
 }
 .think-section {
   max-width: 1440px;
